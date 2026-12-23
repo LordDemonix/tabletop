@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -550,45 +550,44 @@
 
     <!-- SPIEL 2: WER BIN ICH? -->
     <section id="view-whoami" class="hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="px-3 py-2 rounded-xl bg-card border border-line text-sm font-semibold"></select>
-          <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
-            Decks & Fotos
-          </button>
-          <button onclick="DeckShare.openReceiveModal()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
-            Empfangen
-          </button>
+      <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile flex flex-wrap items-center justify-between gap-4">
+        <!-- Linke Spalte: Deck, Sync & Brett-Aktionen -->
+        <div class="flex-1 min-w-[200px] space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
+            <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold shadow-sm">
+              Decks & Fotos
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="wi-seed-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Code" onblur="WhoAmI.applySync()" onkeydown="if(event.key==='Enter') WhoAmI.applySync()" class="w-24 px-3 py-2 rounded-xl bg-paper border border-line text-sm font-mono font-bold text-center" />
+            <button onclick="WhoAmI.newSyncCode()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold shadow-sm">
+              Neuer Code
+            </button>
+            <select id="wi-round-size" onchange="WhoAmI.applySync()" class="px-2.5 py-2 rounded-xl bg-paper border border-line text-xs font-semibold">
+              <option value="16" selected>16 Karten</option>
+              <option value="20">20 Karten</option>
+              <option value="24">24 Karten</option>
+              <option value="0">Alle</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-line/70">
+            <button onclick="WhoAmI.resetBoard()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
+              Alle hochklappen
+            </button>
+            <button id="wi-board-select-btn" onclick="WhoAmI.toggleBoardSelectMode()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
+              Auswählen
+            </button>
+            <button id="wi-board-delete-btn" onclick="WhoAmI.openBoardDeleteConfirm()" class="hidden btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-sm font-bold">
+              Löschen (<span id="wi-board-selected-count">0</span>)
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="wi-seed-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Code" onblur="WhoAmI.applySync()" onkeydown="if(event.key==='Enter') WhoAmI.applySync()" class="w-24 px-3 py-2 rounded-xl bg-card border border-line text-sm font-mono font-bold text-center" />
-          <button onclick="WhoAmI.newSyncCode()" class="btn-press px-3 py-2 rounded-xl bg-card border border-line text-xs font-bold shadow-sm">
-            Neuer Code
-          </button>
-          <select id="wi-round-size" onchange="WhoAmI.applySync()" class="px-2.5 py-2 rounded-xl bg-card border border-line text-xs font-semibold">
-            <option value="16" selected>16 Karten</option>
-            <option value="20">20 Karten</option>
-            <option value="24">24 Karten</option>
-            <option value="0">Alle</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <button onclick="WhoAmI.resetBoard()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
-            Alle hochklappen
-          </button>
-          <button id="wi-board-select-btn" onclick="WhoAmI.toggleBoardSelectMode()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
-            Auswählen
-          </button>
-          <button id="wi-board-delete-btn" onclick="WhoAmI.openBoardDeleteConfirm()" class="hidden btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-sm font-bold">
-            Löschen (<span id="wi-board-selected-count">0</span>)
-          </button>
-        </div>
-
-        <div class="flex flex-col items-center gap-1.5">
+        <!-- Rechte Spalte: Gegner-Vorschau -->
+        <div class="flex flex-col items-center gap-2">
           <div id="wi-opponent-slot" class="w-24 aspect-square rounded-2xl bg-card border-2 border-dashed border-line flex items-center justify-center overflow-hidden shadow-sm">
             <span class="text-[10px] font-bold text-muted uppercase tracking-wider text-center px-1">Kein Gegner</span>
           </div>
@@ -706,10 +705,12 @@
       <!-- Übersicht -->
       <div id="wi-mgr-overview" class="flex flex-col h-full">
         <div class="p-3 sm:p-4 border-b border-line flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
             <select id="wi-mgr-deck-select" onchange="WhoAmI.switchDeckFromManager(this.value)" class="flex-1 sm:flex-initial sm:w-44 px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
             <button onclick="WhoAmI.createDeckPrompt()" class="btn-press px-3 py-2 rounded-xl bg-ink text-paper text-xs font-bold">+ Neu</button>
             <button onclick="DeckShare.shareCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-sage text-paper text-xs font-bold">Teilen</button>
+            <button onclick="DeckShare.shareAllDecks()" class="btn-press px-3 py-2 rounded-xl bg-cobalt text-paper text-xs font-bold">Alle teilen</button>
+            <button onclick="DeckShare.openReceiveModal()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">Empfangen</button>
             <button onclick="WhoAmI.deleteCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-terracotta/40 text-terracotta text-xs font-bold">Löschen</button>
           </div>
           <button onclick="WhoAmI.closeDeckManager()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
@@ -947,14 +948,14 @@
     const App = {
       scores: { p1: 0, p2: 0 },
       toastTimer: null,
-      theme: 'light',
+      theme: 'dark',
 
       async init() {
-        // Theme laden
+        // Theme laden (Dark Mode als Standard)
         try {
           const savedTheme = localStorage.getItem('tischrunde_theme');
-          if (savedTheme === 'dark') this.applyTheme('dark');
-          else this.applyTheme('light');
+          if (savedTheme === 'light') this.applyTheme('light');
+          else this.applyTheme('dark');
         } catch (e) {}
 
         // Punktestand laden
@@ -2591,6 +2592,70 @@
         }
       },
 
+      async shareAllDecks() {
+        const decks = WhoAmI.decks.filter(d => d && Array.isArray(d.cards) && d.cards.length > 0);
+        if (decks.length === 0) {
+          App.toast('Keine Karten zum Teilen vorhanden.');
+          return;
+        }
+        if (!window.crypto || !crypto.subtle) {
+          App.toast('Verschlüsselung nur über HTTPS verfügbar.');
+          return;
+        }
+
+        try {
+          App.toast(`Verschlüssele ${decks.length} Deck(s)…`);
+          const code = this.generateCode();
+          const id = await this.hashId(code);
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await this.deriveKey(code, salt);
+
+          const cleanDecks = decks.map(deck => ({
+            name: deck.name,
+            cards: deck.cards.map(c => ({
+              id: c.id,
+              groupId: c.groupId || c.id,
+              name: c.name || '',
+              img: c.img,
+              cropNorm: c.cropNorm || null
+            }))
+          }));
+          const totalCards = cleanDecks.reduce((sum, d) => sum + d.cards.length, 0);
+
+          const plaintext = new TextEncoder().encode(JSON.stringify({
+            type: 'multi',
+            decks: cleanDecks
+          }));
+          const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
+
+          const payload = JSON.stringify({
+            v: 1,
+            s: this.bytesToBase64(salt),
+            iv: this.bytesToBase64(iv),
+            ct: this.bytesToBase64(ciphertext)
+          });
+
+          const res = await fetch('/api/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, payload })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${res.status}`);
+          }
+
+          this.lastCode = code;
+          document.getElementById('wi-share-subtitle').textContent = `${cleanDecks.length} Deck(s) (${totalCards} Karten gesamt) liegen verschlüsselt bereit:`;
+          document.getElementById('wi-share-code').textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
+          document.getElementById('modal-wi-share').classList.remove('hidden');
+        } catch (err) {
+          console.error('Share-All-Fehler:', err);
+          App.toast('Teilen fehlgeschlagen (/api/share erreichbar?)');
+        }
+      },
+
       copyCode() {
         if (!this.lastCode) return;
         const ta = document.createElement('textarea');
@@ -2654,21 +2719,50 @@
 
           const key = await this.deriveKey(code, salt);
           const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
-          const sharedDeck = JSON.parse(new TextDecoder().decode(plainBuf));
+          const sharedData = JSON.parse(new TextDecoder().decode(plainBuf));
 
-          const newDeck = {
-            id: 'deck-shared-' + Date.now(),
-            name: sharedDeck.name || 'Geteiltes Deck',
-            cards: Array.isArray(sharedDeck.cards) ? sharedDeck.cards : []
-          };
-          await DB.saveDeck(newDeck);
-          WhoAmI.currentDeckId = newDeck.id;
-          WhoAmI.downSet.clear();
-          WhoAmI.clearOpponent();
-          await WhoAmI.loadDecks();
+          if (sharedData && sharedData.type === 'multi' && Array.isArray(sharedData.decks)) {
+            let lastId = null;
+            let totalCards = 0;
+            for (let i = 0; i < sharedData.decks.length; i++) {
+              const d = sharedData.decks[i];
+              const newDeck = {
+                id: `deck-shared-${Date.now()}-${i}`,
+                name: d.name || 'Geteiltes Deck',
+                cards: Array.isArray(d.cards) ? d.cards : []
+              };
+              await DB.saveDeck(newDeck);
+              lastId = newDeck.id;
+              totalCards += newDeck.cards.length;
+            }
+            if (lastId) WhoAmI.currentDeckId = lastId;
+            WhoAmI.downSet.clear();
+            WhoAmI.clearOpponent();
+            await WhoAmI.loadDecks();
+            if (!document.getElementById('modal-deck').classList.contains('hidden')) {
+              WhoAmI.renderManager();
+            }
 
-          this.closeReceiveModal();
-          App.toast(`Deck „${newDeck.name}“ (${newDeck.cards.length} Karten) empfangen!`);
+            this.closeReceiveModal();
+            App.toast(`${sharedData.decks.length} Deck(s) (${totalCards} Karten) empfangen!`);
+          } else {
+            const newDeck = {
+              id: 'deck-shared-' + Date.now(),
+              name: sharedData.name || 'Geteiltes Deck',
+              cards: Array.isArray(sharedData.cards) ? sharedData.cards : []
+            };
+            await DB.saveDeck(newDeck);
+            WhoAmI.currentDeckId = newDeck.id;
+            WhoAmI.downSet.clear();
+            WhoAmI.clearOpponent();
+            await WhoAmI.loadDecks();
+            if (!document.getElementById('modal-deck').classList.contains('hidden')) {
+              WhoAmI.renderManager();
+            }
+
+            this.closeReceiveModal();
+            App.toast(`Deck „${newDeck.name}“ (${newDeck.cards.length} Karten) empfangen!`);
+          }
         } catch (err) {
           console.error('Receive-Fehler:', err);
           App.toast('Fehler beim Abholen oder Entschlüsseln.');
