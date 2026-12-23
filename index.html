@@ -964,6 +964,13 @@
           if (saved && typeof saved.p1 === 'number') this.scores = saved;
         } catch (e) {}
 
+        // Browser/iOS explizit um dauerhaften Speicher für IndexedDB bitten
+        try {
+          if (navigator.storage && typeof navigator.storage.persist === 'function') {
+            navigator.storage.persist().catch(() => {});
+          }
+        } catch (e) {}
+
         // Spiele initialisieren
         Wavelength.init();
         await WhoAmI.init();
