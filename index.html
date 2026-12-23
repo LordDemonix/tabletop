@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tischrunde" />
+  <meta name="theme-color" content="#F4EFE6" />
+  <title>Tischrunde – 2-Spieler-Sammlung</title>
+
+  <!-- Inline App-Icon (SVG) für iOS & PWA – komplett lokal ohne externe Server -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
+
+  <!-- Inline Web App Manifest (DSGVO-sauber, keine extra Datei nötig) -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tischrunde%22%2C%22short_name%22%3A%22Tischrunde%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4EFE6%22%2C%22theme_color%22%3A%22%23F4EFE6%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25234D3323%27%2F%253E%253Cpath%2520d%3D%27M36%2520122%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523F4EFE6%27%2F%253E%253Cpath%2520d%3D%27M90%2520122%2520L124%252072%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523C8553D%27%2F%253E%253Ccircle%2520cx%3D%2790%27%2520cy%3D%27122%27%2520r%3D%2711%27%2520fill%3D%27%2523D99B26%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Komplett eigenständiges, statisches CSS (0 externe Requests, 100% offline-fähig) -->
+  <style>
+    :root {
+      --paper: #F4EFE6;
+      --card: #FFFDF8;
+      --ink: #1F1E1A;
+      --muted: #6E685C;
+      --line: #DDD4C3;
+      --wood: #6B4A35;
+      --woodDark: #4D3323;
+      --terracotta: #C8553D;
+      --sage: #3D6B59;
+      --ochre: #D99B26;
+      --cobalt: #325A8C;
+      --shadow-tactile: 0 4px 0 #DDD4C3, 0 8px 20px rgba(31,30,26,0.06);
+      --shadow-tactile-dark: 0 4px 0 #1F1E1A, 0 8px 16px rgba(31,30,26,0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; }
+
+    /* Subtile Papier-Körnung für haptischen Anti-AI-Slop Look */
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(107, 74, 53, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      user-select: none;
+      -webkit-user-select: none;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; padding: 0; }
+    img { max-width: 100%; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
+
+    /* Layout & Display */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-flex { display: inline-flex; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .items-stretch { align-items: stretch; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .col-span-full { grid-column: 1 / -1; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-6 { gap: 1.5rem; }
+    .gap-\[2px\] { gap: 2px; }
+    .space-y-2 > :not(:first-child) { margin-top: 0.5rem; }
+    .space-y-3 > :not(:first-child) { margin-top: 0.75rem; }
+    .space-y-4 > :not(:first-child) { margin-top: 1rem; }
+    .space-y-5 > :not(:first-child) { margin-top: 1.25rem; }
+    .space-y-6 > :not(:first-child) { margin-top: 1.5rem; }
+
+    /* Positioning */
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .top-1\.5 { top: 0.375rem; }
+    .-top-2\.5 { top: -0.625rem; }
+    .-top-3 { top: -0.75rem; }
+    .right-1\.5 { right: 0.375rem; }
+    .-right-2\.5 { right: -0.625rem; }
+    .-right-3 { right: -0.75rem; }
+    .bottom-6 { bottom: 1.5rem; }
+    .-bottom-2\.5 { bottom: -0.625rem; }
+    .left-1\.5 { left: 0.375rem; }
+    .-left-2\.5 { left: -0.625rem; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .z-\[100\] { z-index: 100; }
+
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-9 { width: 2.25rem; }
+    .w-12 { width: 3rem; }
+    .w-24 { width: 6rem; }
+    .h-auto { height: auto; }
+    .h-full { height: 100%; }
+    .h-6 { height: 1.5rem; }
+    .h-7 { height: 1.75rem; }
+    .h-9 { height: 2.25rem; }
+    .h-12 { height: 3rem; }
+    .h-14 { height: 3.5rem; }
+    .h-16 { height: 4rem; }
+    .h-\[92vh\] { height: 92vh; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[140px\] { min-height: 140px; }
+    .min-w-\[200px\] { min-width: 200px; }
+    .min-w-\[680px\] { min-width: 680px; }
+    .max-w-full { max-width: 100%; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .max-w-\[90vw\] { max-width: 90vw; }
+    .max-h-full { max-height: 100%; }
+    .max-h-\[60vh\] { max-height: 60vh; }
+    .max-h-\[85vh\] { max-height: 85vh; }
+    .aspect-square { aspect-ratio: 1 / 1; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .ml-auto { margin-left: auto; }
+
+    /* Spacing */
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-10 { padding: 2.5rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+
+    /* Typography */
+    .font-serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .text-\[8px\] { font-size: 8px; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-normal { font-weight: 400; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-4 { line-height: 1rem; }
+    .leading-tight { line-height: 1.25; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Colors */
+    .bg-paper { background-color: var(--paper); }
+    .bg-paper\/90 { background-color: rgba(244, 239, 230, 0.9); }
+    .bg-paper\/85 { background-color: rgba(244, 239, 230, 0.85); }
+    .bg-paper\/60 { background-color: rgba(244, 239, 230, 0.6); }
+    .bg-paper\/20 { background-color: rgba(244, 239, 230, 0.2); }
+    .bg-paper\/15 { background-color: rgba(244, 239, 230, 0.15); }
+    .bg-card { background-color: var(--card); }
+    .bg-card\/15 { background-color: rgba(255, 253, 248, 0.15); }
+    .bg-card\/10 { background-color: rgba(255, 253, 248, 0.1); }
+    .bg-ink { background-color: var(--ink); }
+    .bg-ink\/85 { background-color: rgba(31, 30, 26, 0.85); }
+    .bg-ink\/60 { background-color: rgba(31, 30, 26, 0.6); }
+    .bg-ink\/50 { background-color: rgba(31, 30, 26, 0.5); }
+    .bg-wood { background-color: var(--wood); }
+    .bg-woodDark { background-color: var(--woodDark); }
+    .bg-terracotta { background-color: var(--terracotta); }
+    .bg-terracotta\/10 { background-color: rgba(200, 85, 61, 0.1); }
+    .bg-sage { background-color: var(--sage); }
+    .bg-cobalt { background-color: var(--cobalt); }
+    .bg-cobalt\/10 { background-color: rgba(50, 90, 140, 0.1); }
+    .bg-white { background-color: #ffffff; }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+
+    .text-paper { color: var(--paper); }
+    .text-paper\/80 { color: rgba(244, 239, 230, 0.8); }
+    .text-paper\/70 { color: rgba(244, 239, 230, 0.7); }
+    .text-ink { color: var(--ink); }
+    .text-muted { color: var(--muted); }
+    .text-wood { color: var(--wood); }
+    .text-terracotta { color: var(--terracotta); }
+    .text-sage { color: var(--sage); }
+    .text-cobalt { color: var(--cobalt); }
+    .text-white { color: #ffffff; }
+
+    /* Borders & Radius */
+    .border { border: 1px solid var(--line); }
+    .border-2 { border: 2px solid var(--line); }
+    .border-b { border-bottom: 1px solid var(--line); }
+    .border-t { border-top: 1px solid var(--line); }
+    .border-dashed { border-style: dashed; }
+    .border-line { border-color: var(--line); }
+    .border-line\/70 { border-color: rgba(221, 212, 195, 0.7); }
+    .border-ink { border-color: var(--ink); }
+    .border-ink\/40 { border-color: rgba(31, 30, 26, 0.4); }
+    .border-paper\/15 { border-color: rgba(244, 239, 230, 0.15); }
+    .border-paper\/20 { border-color: rgba(244, 239, 230, 0.2); }
+    .border-paper\/25 { border-color: rgba(244, 239, 230, 0.25); }
+    .border-paper\/30 { border-color: rgba(244, 239, 230, 0.3); }
+    .border-terracotta { border-color: var(--terracotta); }
+    .border-terracotta\/40 { border-color: rgba(200, 85, 61, 0.4); }
+    .border-cobalt\/30 { border-color: rgba(50, 90, 140, 0.3); }
+    .border-black\/30 { border-color: rgba(0, 0, 0, 0.3); }
+    .border-white { border-color: #ffffff; }
+    .border-white\/70 { border-color: rgba(255, 255, 255, 0.7); }
+    .hover\:border-ink:hover { border-color: var(--ink); }
+    .hover\:text-ink:hover { color: var(--ink); }
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:border-ink:focus { border-color: var(--ink); }
+
+    .rounded-\[2px\] { border-radius: 2px; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Effects */
+    .shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08); }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.1); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.28); }
+    .shadow-inner { box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); }
+    .shadow-tactile { box-shadow: var(--shadow-tactile); }
+    .shadow-tactileDark { box-shadow: var(--shadow-tactile-dark); }
+    .shadow-\[0_0_0_2px_rgba\(0\,0\,0\,0\.6\)\] { box-shadow: 0 0 0 2px rgba(0,0,0,0.6); }
+    .drop-shadow { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5)); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .ring-1 { box-shadow: 0 0 0 1px rgba(255,255,255,0.85); }
+    .ring-2 { box-shadow: 0 0 0 2px #fff; }
+    .ring-white { box-shadow: 0 0 0 2px #fff; }
+    .ring-white\/60 { box-shadow: 0 0 0 2px rgba(255,255,255,0.6); }
+    .ring-white\/85 { box-shadow: 0 0 0 1px rgba(255,255,255,0.85); }
+    .ring-black { box-shadow: 0 0 0 2px #000; }
+    .ring-terracotta\/50 { box-shadow: 0 0 0 3px rgba(200,85,61,0.5); }
+    .scale-110 { transform: scale(1.1); }
+    .transition-transform { transition: transform 0.12s ease; }
+
+    /* Overflow, Interaction & Media */
+    .overflow-hidden { overflow: hidden; }
+    .overflow-visible { overflow: visible; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .object-cover { object-fit: cover; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-move { cursor: move; }
+    .cursor-nwse-resize { cursor: nwse-resize; }
+    .cursor-nesw-resize { cursor: nesw-resize; }
+    .pointer-events-none { pointer-events: none; }
+    .touch-none { touch-action: none; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:p-2 { padding: 0.5rem; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-7 { padding: 1.75rem; }
+      .sm\:text-\[9px\] { font-size: 9px; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:h-\[88vh\] { height: 88vh; }
+      .sm\:max-h-\[62vh\] { max-height: 62vh; }
+      .sm\:w-44 { width: 11rem; }
+      .sm\:flex-initial { flex: 0 1 auto; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    /* Haptischer Button-Press */
+    .btn-press {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(31,30,26,0.18) !important;
+    }
+
+    /* Wer-bin-ich Klappkarten-Animation */
+    .flip-card-inner {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      transform-origin: bottom center;
+    }
+    .flip-card.is-down .flip-card-inner {
+      transform: perspective(600px) rotateX(68deg) scale(0.96);
+      opacity: 0.32;
+      filter: grayscale(85%);
+    }
+
+    /* Safe Area für iPhone / iPad */
+    .safe-px {
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+    .safe-pb {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+
+    /* Dezenter Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #CFC4B0; border-radius: 999px; }
+
+    /* Dark Mode Theme */
+    html.dark body {
+      background-color: #161513;
+      background-image: radial-gradient(rgba(244, 239, 230, 0.04) 1px, transparent 0);
+      color: #F2ECE1;
+    }
+    html.dark header {
+      background-color: rgba(22, 21, 19, 0.92);
+      border-color: #312E28;
+    }
+    html.dark .bg-paper,
+    html.dark .bg-paper\/90,
+    html.dark .bg-paper\/60 {
+      background-color: #201E1A !important;
+    }
+    html.dark .bg-card {
+      background-color: #262420 !important;
+    }
+    html.dark .text-ink {
+      color: #F2ECE1 !important;
+    }
+    html.dark .text-muted {
+      color: #A8A092 !important;
+    }
+    html.dark .border-line,
+    html.dark .border-line\/70 {
+      border-color: #3A362F !important;
+    }
+    html.dark .shadow-tactile {
+      box-shadow: 0 4px 0 #11100E, 0 8px 20px rgba(0,0,0,0.35) !important;
+    }
+    html.dark select,
+    html.dark input[type="text"],
+    html.dark input[type="url"] {
+      color: #F2ECE1;
+    }
+
+    /* Toast Animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: toastIn 0.22s ease-out forwards;
+    }
+
+    /* Touch-friendly Range Slider */
+    input[type="range"].dial-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].dial-slider::-webkit-slider-runnable-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #DDD4C3;
+    }
+    input[type="range"].dial-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #C8553D;
+      border: 3px solid #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      margin-top: -11px;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       TOP BAR / NAVIGATION
+  ========================================================== -->
+  <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-line safe-px">
+    <div class="max-w-5xl mx-auto h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="btn-home" onclick="App.goHome()" class="hidden btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold flex items-center gap-1.5 shadow-sm">
+          <span>←</span>
+          <span>Zurück</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-theme" onclick="App.toggleTheme()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Theme wechseln">
+          Dark
+        </button>
+        <label class="btn-press cursor-pointer px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Backup importieren">
+          Import
+          <input id="header-import-input" type="file" accept=".trbackup,.json,application/json,application/octet-stream" class="hidden" onchange="Backup.importAll(event)" />
+        </label>
+        <button onclick="Backup.exportAll()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Backup exportieren">
+          Export
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN VIEWS
+  ========================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto py-6 safe-px safe-pb">
+
+    <!-- HOME -->
+    <section id="view-home" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button onclick="App.openGame('wavelength')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="font-serif text-2xl font-bold">Spektrum</div>
+          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Halbkreis & Hinweise</div>
+        </button>
+
+        <button onclick="App.openGame('whoami')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="font-serif text-2xl font-bold">Wer bin ich?</div>
+          <div id="home-whoami-count" class="text-xs text-muted font-semibold">0 Deck(s) · 0 Karten</div>
+        </button>
+
+        <button onclick="App.openGame('color')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="font-serif text-2xl font-bold">Farbe raten</div>
+          <div class="text-xs text-muted font-semibold uppercase tracking-wider">16×30 Farbraster</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SPIEL 1: SPEKTRUM -->
+    <section id="view-wavelength" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-serif text-2xl font-bold">Spektrum</h2>
+        <div class="flex items-center gap-2">
+          <button onclick="Wavelength.openCustomModal()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
+            Eigene (<span id="wl-custom-count">0</span>)
+          </button>
+          <button onclick="Wavelength.nextPrompt()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
+            Neues Paar
+          </button>
+          <button onclick="Wavelength.spinTarget()" class="btn-press px-3.5 py-2 rounded-xl bg-ink text-paper text-sm font-bold">
+            Neues Ziel
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-card border-2 border-line rounded-3xl p-4 sm:p-6 shadow-tactile space-y-5">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-paper border border-line rounded-2xl p-3 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Links</div>
+            <div id="wl-left" class="font-serif text-lg sm:text-2xl font-bold leading-tight">Kalt</div>
+          </div>
+          <div class="bg-paper border border-line rounded-2xl p-3 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Rechts</div>
+            <div id="wl-right" class="font-serif text-lg sm:text-2xl font-bold leading-tight">Heiß</div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-xl mx-auto">
+          <svg id="wl-svg" viewBox="0 0 400 225" class="w-full h-auto touch-none select-none cursor-pointer">
+            <path d="M 34 205 A 166 166 0 0 1 366 205 Z" fill="#F4EFE6" stroke="#DDD4C3" stroke-width="2" />
+            <g id="wl-target-group"></g>
+            <g id="wl-ticks" stroke="#6E685C" stroke-width="2" stroke-linecap="round"></g>
+            <path id="wl-shutter" d="M 34 205 A 166 166 0 0 1 366 205 Z" fill="#4D3323" style="transition: opacity 0.2s ease;" />
+            <text id="wl-shutter-text" x="200" y="135" text-anchor="middle" fill="#F4EFE6" font-size="14" font-weight="700" style="transition: opacity 0.2s ease;">Ziel verdeckt</text>
+            <g id="wl-needle" transform="rotate(0 200 205)">
+              <line x1="200" y1="205" x2="200" y2="42" stroke="#C8553D" stroke-width="6" stroke-linecap="round" />
+              <circle cx="200" cy="42" r="7" fill="#C8553D" />
+            </g>
+            <circle cx="200" cy="205" r="18" fill="#1F1E1A" />
+            <circle cx="200" cy="205" r="7" fill="#D99B26" />
+          </svg>
+        </div>
+
+        <div class="max-w-xl mx-auto space-y-3">
+          <input id="wl-slider" type="range" min="-85" max="85" value="0" oninput="Wavelength.setNeedle(this.value)" class="dial-slider w-full" />
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="wl-toggle-btn" onclick="Wavelength.toggleShutter()" class="btn-press px-4 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+              Ziel kurz zeigen
+            </button>
+            <button onclick="Wavelength.revealAndScore()" class="btn-press px-5 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold">
+              Auflösen
+            </button>
+          </div>
+          <div id="wl-result-badge" class="text-center font-serif text-xl font-bold text-sage"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPIEL 2: WER BIN ICH? -->
+    <section id="view-whoami" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="px-3 py-2 rounded-xl bg-card border border-line text-sm font-semibold"></select>
+          <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
+            Decks & Fotos
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="wi-seed-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Code" onblur="WhoAmI.applySync()" onkeydown="if(event.key==='Enter') WhoAmI.applySync()" class="w-24 px-3 py-2 rounded-xl bg-card border border-line text-sm font-mono font-bold text-center" />
+          <button onclick="WhoAmI.newSyncCode()" class="btn-press px-3 py-2 rounded-xl bg-card border border-line text-xs font-bold shadow-sm">
+            Neuer Code
+          </button>
+          <select id="wi-round-size" onchange="WhoAmI.applySync()" class="px-2.5 py-2 rounded-xl bg-card border border-line text-xs font-semibold">
+            <option value="16" selected>16 Karten</option>
+            <option value="20">20 Karten</option>
+            <option value="24">24 Karten</option>
+            <option value="0">Alle</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="WhoAmI.resetBoard()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
+            Alle hochklappen
+          </button>
+          <button id="wi-board-select-btn" onclick="WhoAmI.toggleBoardSelectMode()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
+            Auswählen
+          </button>
+          <button id="wi-board-delete-btn" onclick="WhoAmI.openBoardDeleteConfirm()" class="hidden btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-sm font-bold">
+            Löschen (<span id="wi-board-selected-count">0</span>)
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5">
+          <div id="wi-opponent-slot" class="w-24 aspect-square rounded-2xl bg-card border-2 border-dashed border-line flex items-center justify-center overflow-hidden shadow-sm">
+            <span class="text-[10px] font-bold text-muted uppercase tracking-wider text-center px-1">Kein Gegner</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="wi-opponent-random-btn" onclick="WhoAmI.pickRandomOpponent()" class="hidden btn-press px-2.5 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold shadow-sm whitespace-nowrap">
+              Zufällig
+            </button>
+            <button id="wi-opponent-btn" onclick="WhoAmI.togglePickOpponentMode()" class="btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold shadow-sm whitespace-nowrap">
+              Gegner wählen
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="wi-board" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3"></div>
+    </section>
+
+    <!-- SPIEL 3: FARBE RATEN (16x30) -->
+    <section id="view-color" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="col-mode-free" onclick="ColorGame.setMode('free')" class="btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold">
+            Frei wählen
+          </button>
+          <button id="col-mode-cards" onclick="ColorGame.setMode('cards')" class="btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold">
+            4er-Karte
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="col-random-btn" onclick="ColorGame.randomSecret()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-xs font-bold shadow-sm">
+            Zufällig
+          </button>
+          <button id="col-action-btn" onclick="ColorGame.primaryAction()" class="btn-press px-4 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold">
+            Geheim speichern →
+          </button>
+          <button id="col-reset-btn" onclick="ColorGame.reset()" class="hidden btn-press px-4 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold">
+            Neue Runde
+          </button>
+        </div>
+      </div>
+
+      <div id="col-status" class="text-sm font-semibold text-muted">Schritt 1: Wähle eine geheime Farbe.</div>
+
+      <!-- 4er-Karte Panel -->
+      <div id="col-card-panel" class="hidden bg-ink text-paper rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-paper/80">4er-Karte</span>
+          <div class="flex items-center gap-2">
+            <button onclick="ColorGame.drawFourCard()" class="btn-press px-3 py-1.5 rounded-xl bg-card/15 border border-paper/20 text-xs font-bold text-paper">
+              Neue Karte
+            </button>
+            <button id="col-card-cover-btn" onclick="ColorGame.toggleCardCover()" class="btn-press px-3 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold">
+              Karte abdecken
+            </button>
+          </div>
+        </div>
+        <div id="col-card-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="col-card-overlay" class="hidden py-6 text-center text-sm font-bold text-paper/80">
+          Karte verdeckt – tippe auf „Karte zeigen“.
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 bg-card border border-line rounded-2xl p-3">
+        <div class="flex items-center gap-2.5">
+          <div id="col-swatch-a" class="w-12 h-12 rounded-xl border-2 border-line" style="background:#F4EFE6"></div>
+          <div>
+            <div id="col-label-a" class="text-[10px] uppercase tracking-wider text-muted font-bold">Deine Auswahl</div>
+            <div id="col-hex-a" class="font-mono text-sm font-bold">Tippe auf ein Feld</div>
+          </div>
+        </div>
+        <div id="col-result-box" class="hidden flex items-center gap-2.5 ml-auto">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Ziel</div>
+            <div id="col-score-pct" class="font-serif text-lg font-bold text-sage"></div>
+          </div>
+          <div id="col-swatch-b" class="w-12 h-12 rounded-xl border-2 border-line"></div>
+        </div>
+      </div>
+
+      <div class="bg-ink rounded-2xl p-2 sm:p-4 overflow-x-auto shadow-tactile">
+        <div id="col-grid" class="min-w-[680px] space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MODAL: SPEKTRUM CUSTOM-PAARE
+  ========================================================== -->
+  <div id="modal-wl-custom" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold">Eigene Paare</h3>
+        <button onclick="Wavelength.closeCustomModal()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="wl-new-left" type="text" placeholder="Links (z. B. Unterbewertet)" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm" />
+          <input id="wl-new-right" type="text" placeholder="Rechts (z. B. Überbewertet)" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm" />
+        </div>
+        <button onclick="Wavelength.addCustomPair()" class="btn-press w-full py-2.5 rounded-xl bg-ink text-paper text-sm font-bold">
+          Paar hinzufügen
+        </button>
+        <div id="wl-custom-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: WER BIN ICH – DECK & FOTO MANAGER + CROP-EDITOR
+  ========================================================== -->
+  <div id="modal-deck" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-3xl h-[92vh] sm:h-[88vh] shadow-2xl flex flex-col overflow-hidden">
+
+      <!-- Übersicht -->
+      <div id="wi-mgr-overview" class="flex flex-col h-full">
+        <div class="p-3 sm:p-4 border-b border-line flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <select id="wi-mgr-deck-select" onchange="WhoAmI.switchDeckFromManager(this.value)" class="flex-1 sm:flex-initial sm:w-44 px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
+            <button onclick="WhoAmI.createDeckPrompt()" class="btn-press px-3 py-2 rounded-xl bg-ink text-paper text-xs font-bold">+ Neu</button>
+            <button onclick="WhoAmI.deleteCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-terracotta/40 text-terracotta text-xs font-bold">Löschen</button>
+          </div>
+          <button onclick="WhoAmI.closeDeckManager()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+        </div>
+
+        <div id="wi-new-deck-bar" class="hidden p-3 border-b border-line bg-paper/60 flex items-center gap-2">
+          <input id="wi-new-deck-name" type="text" placeholder="Name des neuen Decks" onkeydown="if(event.key==='Enter') WhoAmI.createDeck()" class="flex-1 px-3 py-2 rounded-xl bg-card border border-line text-sm" />
+          <button onclick="WhoAmI.createDeck()" class="btn-press px-4 py-2 rounded-xl bg-sage text-paper text-xs font-bold">Erstellen</button>
+        </div>
+
+        <div class="p-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="btn-press cursor-pointer px-3.5 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold">
+              + Foto
+              <input type="file" accept="image/*" multiple class="hidden" onchange="WhoAmI.handleImageUpload(event)" />
+            </label>
+            <input type="url" placeholder="Bild-URL einfügen…" onpaste="WhoAmI.handleUrlPaste(event)" onblur="this.value=''" class="w-40 px-3 py-1.5 rounded-xl bg-paper border border-line text-xs" />
+            <span class="text-xs text-muted font-semibold"><span id="wi-mgr-count">0</span> Karten</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="wi-select-mode-btn" onclick="WhoAmI.toggleSelectMode()" class="btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold">
+              Auswählen
+            </button>
+            <button id="wi-delete-selected-btn" onclick="WhoAmI.deleteSelectedCards()" class="hidden btn-press px-3 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold">
+              Löschen (<span id="wi-selected-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="wi-mgr-list" class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Crop-Editor -->
+      <div id="wi-crop-view" class="hidden flex flex-col h-full bg-ink text-paper">
+        <div class="p-3 border-b border-paper/15 flex items-center justify-between gap-2">
+          <button onclick="WhoAmI.cancelCrop()" class="btn-press px-3 py-1.5 rounded-xl bg-paper/15 border border-paper/20 text-xs font-bold text-paper">
+            Abbrechen
+          </button>
+          <div id="wi-crop-progress" class="text-xs font-bold text-paper/80">Foto 1 / 1</div>
+          <button id="wi-crop-delete-card-btn" onclick="WhoAmI.deleteEditingCard()" class="hidden btn-press px-3 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold">
+            Löschen
+          </button>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center p-3 overflow-hidden">
+          <div class="relative inline-flex max-w-full max-h-full select-none">
+            <img id="wi-crop-img" src="" alt="" class="max-w-full max-h-[60vh] sm:max-h-[62vh] block rounded-xl pointer-events-none" />
+            <div id="wi-crop-boxes" class="absolute inset-0 touch-none"></div>
+          </div>
+        </div>
+
+        <div class="p-3 border-t border-paper/15 flex flex-wrap items-center justify-between gap-2">
+          <button id="wi-add-face-btn" onclick="WhoAmI.toggleAddFaceMode()" class="btn-press px-3.5 py-2.5 rounded-xl bg-paper/15 border border-paper/25 text-paper text-xs sm:text-sm font-bold">
+            + Gesicht
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="WhoAmI.cropFinishAll()" class="btn-press px-3.5 py-2.5 rounded-xl bg-paper/15 border border-paper/25 text-paper text-xs sm:text-sm font-bold">
+              Alle fertig
+            </button>
+            <button id="wi-crop-next-btn" onclick="WhoAmI.cropNext()" class="btn-press px-4 py-2.5 rounded-xl bg-terracotta text-paper text-xs sm:text-sm font-bold">
+              Nächstes
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: GAME-VIEW LÖSCHBESTÄTIGUNG
+  ========================================================== -->
+  <div id="modal-wi-board-delete" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold">Karten entfernen</h3>
+        <button onclick="WhoAmI.closeBoardDeleteConfirm()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="wi-board-delete-text" class="text-sm font-semibold"></p>
+        <div class="flex items-center gap-2">
+          <button onclick="WhoAmI.closeBoardDeleteConfirm()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+            Abbrechen
+          </button>
+          <button onclick="WhoAmI.confirmBoardDelete()" class="btn-press flex-1 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold">
+            Löschen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: DECK LÖSCHBESTÄTIGUNG
+  ========================================================== -->
+  <div id="modal-wi-deck-delete" class="hidden fixed inset-0 z-[100] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold">Deck löschen</h3>
+        <button onclick="WhoAmI.closeDeckDeleteConfirm()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="wi-deck-delete-text" class="text-sm font-semibold"></p>
+        <div class="flex items-center gap-2">
+          <button onclick="WhoAmI.closeDeckDeleteConfirm()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+            Abbrechen
+          </button>
+          <button onclick="WhoAmI.confirmDeleteDeck()" class="btn-press flex-1 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold">
+            Endgültig löschen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IMPORT DIFF & BESTÄTIGUNG
+  ========================================================== -->
+  <div id="modal-import-confirm" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-2xl font-bold">Import bestätigen</h3>
+          <p id="import-confirm-subtitle" class="text-xs text-muted">Änderungen im Vergleich zum aktuellen Stand</p>
+        </div>
+        <button onclick="Backup.cancelPendingImport()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="import-diff-summary" class="text-sm font-semibold text-ink"></div>
+        <div id="import-diff-list" class="hidden bg-paper border border-line rounded-2xl p-3 font-mono text-xs space-y-1.5 max-h-[60vh] overflow-y-auto"></div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button onclick="Backup.cancelPendingImport()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+            Abbrechen
+          </button>
+          <button onclick="Backup.confirmPendingImport()" class="btn-press flex-1 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold">
+            Ja, importieren
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST (Kein alert() / confirm())
+  ========================================================== -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-ink text-paper px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold toast-anim max-w-[90vw] text-center"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT – KOMPLETTE LOGIK & INDEXEDDB
+  ========================================================== -->
+  <script>
+    /**
+     * 1. INDEXED DB HELPER (Persistenter Speicher für große Foto-Decks)
+     * Bewusst sehr simpel und versioniert (Schema v1), damit künftige
+     * Updates niemals alte Daten überschreiben.
+     */
+    const DB = {
+      name: 'TischrundeDB',
+      version: 1,
+      instance: null,
+      async open() {
+        if (this.instance) return this.instance;
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.name, this.version);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('decks')) {
+              db.createObjectStore('decks', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('meta')) {
+              db.createObjectStore('meta', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.instance = e.target.result;
+            resolve(this.instance);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async getAllDecks() {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('decks', 'readonly');
+          const req = tx.objectStore('decks').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async saveDeck(deck) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('decks', 'readwrite');
+          tx.objectStore('decks').put(deck);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async deleteDeck(id) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('decks', 'readwrite');
+          tx.objectStore('decks').delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    };
+
+    /**
+     * 2. APP CONTROLLER & NAVIGATION
+     */
+    const App = {
+      scores: { p1: 0, p2: 0 },
+      toastTimer: null,
+      theme: 'light',
+
+      async init() {
+        // Theme laden
+        try {
+          const savedTheme = localStorage.getItem('tischrunde_theme');
+          if (savedTheme === 'dark') this.applyTheme('dark');
+          else this.applyTheme('light');
+        } catch (e) {}
+
+        // Punktestand laden
+        try {
+          const saved = JSON.parse(localStorage.getItem('tischrunde_scores') || 'null');
+          if (saved && typeof saved.p1 === 'number') this.scores = saved;
+        } catch (e) {}
+
+        // Spiele initialisieren
+        Wavelength.init();
+        await WhoAmI.init();
+        ColorGame.init();
+      },
+
+      applyTheme(mode) {
+        this.theme = mode === 'dark' ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', this.theme === 'dark');
+        const btn = document.getElementById('btn-theme');
+        if (btn) btn.textContent = this.theme === 'dark' ? 'Light' : 'Dark';
+        try {
+          localStorage.setItem('tischrunde_theme', this.theme);
+        } catch (e) {}
+      },
+
+      toggleTheme() {
+        this.applyTheme(this.theme === 'dark' ? 'light' : 'dark');
+      },
+
+      goHome() {
+        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('view-home').classList.remove('hidden');
+        document.getElementById('btn-home').classList.add('hidden');
+        WhoAmI.updateHomeCount();
+      },
+
+      openGame(gameId) {
+        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`view-${gameId}`).classList.remove('hidden');
+        document.getElementById('btn-home').classList.remove('hidden');
+
+        if (gameId === 'color') {
+          setTimeout(() => ColorGame.resizeCanvas(), 30);
+        }
+      },
+
+      addScore(player, delta) {
+        if (player === 1) this.scores.p1 += delta;
+        else this.scores.p2 += delta;
+        localStorage.setItem('tischrunde_scores', JSON.stringify(this.scores));
+      },
+
+      resetScores() {
+        this.scores = { p1: 0, p2: 0 };
+        localStorage.setItem('tischrunde_scores', JSON.stringify(this.scores));
+        this.toast('Punkte zurückgesetzt');
+      },
+
+      renderScores() {
+        const p1 = document.getElementById('score-p1');
+        const p2 = document.getElementById('score-p2');
+        const p1m = document.getElementById('score-p1-mob');
+        const p2m = document.getElementById('score-p2-mob');
+        if (p1) p1.textContent = this.scores.p1;
+        if (p2) p2.textContent = this.scores.p2;
+        if (p1m) p1m.textContent = this.scores.p1;
+        if (p2m) p2m.textContent = this.scores.p2;
+      },
+
+      openBackupModal() {
+        const el = document.getElementById('modal-backup');
+        if (el) el.classList.remove('hidden');
+      },
+      closeBackupModal() {
+        const el = document.getElementById('modal-backup');
+        if (el) el.classList.add('hidden');
+      },
+
+      toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+    };
+
+    /**
+     * 3. BACKUP SYSTEM (Export & Import mit Versionskennung)
+     */
+    const Backup = {
+      pendingData: null,
+
+      async exportAll() {
+        try {
+          const decks = await DB.getAllDecks();
+          const payload = {
+            app: 'tischrunde',
+            schemaVersion: 2,
+            exportedAt: new Date().toISOString(),
+            scores: App.scores,
+            customWavelengthPairs: Wavelength.customPairs,
+            decks: decks
+          };
+          const blob = new Blob([JSON.stringify(payload)], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `tischrunde-backup-${new Date().toISOString().slice(0,10)}.trbackup`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          App.toast('Backup heruntergeladen!');
+        } catch (err) {
+          App.toast('Fehler beim Export');
+        }
+      },
+
+      async importAll(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+
+          // Abwärtskompatibilität prüfen (v1 & v2)
+          if (!data || !Array.isArray(data.decks)) {
+            App.toast('Ungültige Backup-Datei');
+            return;
+          }
+
+          this.pendingData = data;
+          const existingDecks = await DB.getAllDecks();
+          const existingTotalFaces = existingDecks.reduce((sum, d) => sum + (Array.isArray(d.cards) ? d.cards.length : 0), 0);
+          const incomingTotalFaces = data.decks.reduce((sum, d) => sum + (Array.isArray(d.cards) ? d.cards.length : 0), 0);
+
+          const summaryEl = document.getElementById('import-diff-summary');
+          const listEl = document.getElementById('import-diff-list');
+          const subtitleEl = document.getElementById('import-confirm-subtitle');
+
+          if (existingTotalFaces === 0) {
+            if (subtitleEl) subtitleEl.textContent = 'Aktuell sind keine Faces gespeichert.';
+            summaryEl.textContent = `${data.decks.length} Decks, ${incomingTotalFaces} faces total`;
+            listEl.classList.add('hidden');
+            listEl.innerHTML = '';
+          } else {
+            if (subtitleEl) subtitleEl.textContent = 'Änderungen im Vergleich zum aktuellen Stand';
+            const existingMap = new Map(existingDecks.map(d => [d.id, d]));
+            const incomingMap = new Map(data.decks.map(d => [d.id, d]));
+
+            const changes = [];
+            let totalAdded = 0;
+            let totalRemoved = 0;
+
+            for (const inc of data.decks) {
+              const incCount = Array.isArray(inc.cards) ? inc.cards.length : 0;
+              if (!existingMap.has(inc.id)) {
+                totalAdded += incCount;
+                changes.push({ text: `${inc.name}: +${incCount} Faces (*NEW)`, cls: 'text-sage font-bold' });
+              } else {
+                const ex = existingMap.get(inc.id);
+                const exCount = Array.isArray(ex.cards) ? ex.cards.length : 0;
+                const diff = incCount - exCount;
+                if (diff > 0) {
+                  totalAdded += diff;
+                  changes.push({ text: `${inc.name}: +${diff} Faces`, cls: 'text-sage' });
+                } else if (diff < 0) {
+                  totalRemoved += Math.abs(diff);
+                  changes.push({ text: `${inc.name}: ${diff} Faces`, cls: 'text-terracotta' });
+                }
+              }
+            }
+
+            for (const ex of existingDecks) {
+              if (!incomingMap.has(ex.id)) {
+                const exCount = Array.isArray(ex.cards) ? ex.cards.length : 0;
+                totalRemoved += exCount;
+                changes.push({ text: `${ex.name}: removed`, cls: 'text-terracotta font-bold' });
+              }
+            }
+
+            const maxShown = 8;
+            if (changes.length === 0) {
+              summaryEl.textContent = `Keine Unterschiede (${data.decks.length} Decks, ${incomingTotalFaces} faces total).`;
+              listEl.classList.add('hidden');
+              listEl.innerHTML = '';
+            } else {
+              summaryEl.textContent = `${data.decks.length} Decks im Backup (total +${totalAdded}|-${totalRemoved} faces)`;
+              const shown = changes.slice(0, maxShown);
+              const extra = changes.length - shown.length;
+              let html = shown.map(ch => `<div class="${ch.cls}">${ch.text}</div>`).join('');
+              if (extra > 0) {
+                html += `<div class="text-muted pt-1">....${extra} more changes (total +${totalAdded}|-${totalRemoved} faces)</div>`;
+              }
+              listEl.innerHTML = html;
+              listEl.classList.remove('hidden');
+            }
+          }
+
+          document.getElementById('modal-import-confirm').classList.remove('hidden');
+        } catch (e) {
+          App.toast('Konnte Datei nicht lesen');
+        } finally {
+          event.target.value = '';
+        }
+      },
+
+      cancelPendingImport() {
+        this.pendingData = null;
+        document.getElementById('modal-import-confirm').classList.add('hidden');
+        const oldBox = document.getElementById('backup-confirm-box');
+        if (oldBox) oldBox.classList.add('hidden');
+      },
+
+      async confirmPendingImport() {
+        const data = this.pendingData;
+        if (!data) return;
+        try {
+          // Bestehende Decks, die nicht mehr im Backup sind, entfernen (damit es zum Diff passt)
+          const existingDecks = await DB.getAllDecks();
+          const incomingIds = new Set(data.decks.map(d => d.id));
+          for (const ex of existingDecks) {
+            if (!incomingIds.has(ex.id)) {
+              await DB.deleteDeck(ex.id);
+            }
+          }
+          for (const deck of data.decks) {
+            if (deck.id && deck.name && Array.isArray(deck.cards)) {
+              await DB.saveDeck(deck);
+            }
+          }
+          if (Array.isArray(data.customWavelengthPairs)) {
+            Wavelength.customPairs = data.customWavelengthPairs;
+            Wavelength.saveCustomPairs();
+          }
+          if (data.scores && typeof data.scores.p1 === 'number') {
+            App.scores = data.scores;
+            localStorage.setItem('tischrunde_scores', JSON.stringify(App.scores));
+            App.renderScores();
+          }
+          await WhoAmI.loadDecks();
+          this.cancelPendingImport();
+          App.closeBackupModal();
+          App.toast(`${data.decks.length} Deck(s) importiert!`);
+        } catch (e) {
+          console.error('Import-Fehler:', e);
+          App.toast('Fehler beim Importieren');
+        }
+      }
+    };
+
+    /**
+     * 4. SPIEL 1: SPEKTRUM (WAVELENGTH)
+     * Mit Shuffle-Bag (keine direkten Wiederholungen) & Custom-Paaren.
+     */
+    const Wavelength = {
+      basePrompts: [
+        ['Kalt', 'Heiß'], ['Langweilig', 'Spannend'], ['Unwichtig', 'Lebenswichtig'],
+        ['Schlechtes Date', 'Perfektes Date'], ['Günstig', 'Luxus'], ['Hässlich', 'Wunderschön'],
+        ['Alltäglich', 'Selten'], ['Schwer zu lernen', 'Leicht zu lernen'], ['Mainstream', 'Nische'],
+        ['Für Kinder', 'Für Erwachsene'], ['Gesund', 'Ungesund'], ['Peinlich', 'Cool'],
+        ['Lärm', 'Stille'], ['Vergangenheit', 'Zukunft'], ['Normal', 'Verrückt'],
+        ['Schmeckt mies', 'Göttlich'], ['Überbewertet', 'Unterbewertet'], ['Ruhiger Abend', 'Eskalation'],
+        ['Schwer', 'Leicht'], ['Weich', 'Hart'], ['Langsam', 'Schnell'],
+        ['Dunkel', 'Hell'], ['Altmodisch', 'Modern'], ['Gefährlich', 'Harmlos'],
+        ['Schlechte Gewohnheit', 'Gute Gewohnheit'], ['Teuer zu machen', 'Billig zu machen'],
+        ['Schlechter Film', 'Meisterwerk'], ['Süß', 'Herzhaft'], ['Kurz', 'Lang'],
+        ['Unbequem', 'Bequem'], ['Riskant', 'Sicher'], ['Laut', 'Leise'],
+        ['Traurig', 'Fröhlich'], ['Kompliziert', 'Simpel'], ['Trocken', 'Nass'],
+        ['Unzuverlässig', 'Zuverlässig'], ['Klein', 'Riesig'], ['Schwach', 'Stark'],
+        ['Langweiliger Beruf', 'Traumjob'], ['Lästig', 'Entspannend'], ['Fakt', 'Meinung'],
+        ['Zufall', 'Schicksal'], ['Lüge', 'Wahrheit'], ['Trash', 'Kunst'],
+        ['Winter-Vibe', 'Sommer-Vibe'], ['Morgens', 'Spätnachts'], ['Allein', 'Mit allen'],
+        ['Spontan', 'Durchgeplant'], ['Introvertiert', 'Extrovertiert'], ['Realistisch', 'Fantasie'],
+        ['Unlogisch', 'Logisch'], ['Schlechter Urlaub', 'Traumurlaub'], ['Nutzen', 'Deko'],
+        ['Vergänglich', 'Für immer'], ['Peinliches Geheimnis', 'Offenes Buch'], ['Schlecht gealtert', 'Zeitlos']
+      ],
+      customPairs: [],
+      bag: [],
+      lastPromptKey: '',
+      targetAngle: 0,
+      needleAngle: 0,
+      shutterOpen: false,
+
+      init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('tischrunde_wl_custom') || '[]');
+          if (Array.isArray(saved)) this.customPairs = saved;
+        } catch (e) {}
+        this.updateCustomCount();
+        this.drawTicks();
+        this.nextPrompt();
+        this.spinTarget();
+        this.bindPointerOnDial();
+      },
+
+      getAllPrompts() {
+        return [...this.basePrompts, ...this.customPairs];
+      },
+
+      updateCustomCount() {
+        const el = document.getElementById('wl-custom-count');
+        if (el) el.textContent = this.customPairs.length;
+      },
+
+      saveCustomPairs() {
+        localStorage.setItem('tischrunde_wl_custom', JSON.stringify(this.customPairs));
+        this.bag = []; // Bag neu mischen, damit neue Paare sofort dran kommen
+        this.updateCustomCount();
+      },
+
+      refillBag() {
+        const all = this.getAllPrompts();
+        this.bag = [...all];
+        // Fisher-Yates Shuffle
+        for (let i = this.bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+        }
+        // Verhindern, dass das letzte Paar sofort als erstes im neuen Durchgang kommt
+        if (this.bag.length > 1) {
+          const firstKey = `${this.bag[this.bag.length - 1][0]}|${this.bag[this.bag.length - 1][1]}`;
+          if (firstKey === this.lastPromptKey) {
+            const swapIdx = Math.floor(Math.random() * (this.bag.length - 1));
+            [this.bag[this.bag.length - 1], this.bag[swapIdx]] = [this.bag[swapIdx], this.bag[this.bag.length - 1]];
+          }
+        }
+      },
+
+      drawTicks() {
+        const g = document.getElementById('wl-ticks');
+        let html = '';
+        for (let a = -80; a <= 80; a += 10) {
+          const rad = (a - 90) * Math.PI / 180;
+          const r1 = 152, r2 = a % 20 === 0 ? 164 : 158;
+          const x1 = 200 + r1 * Math.cos(rad);
+          const y1 = 205 + r1 * Math.sin(rad);
+          const x2 = 200 + r2 * Math.cos(rad);
+          const y2 = 205 + r2 * Math.sin(rad);
+          html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />`;
+        }
+        g.innerHTML = html;
+      },
+
+      sectorPath(centerAngleDeg, halfWidthDeg, radius = 166) {
+        const a1 = (centerAngleDeg - halfWidthDeg - 90) * Math.PI / 180;
+        const a2 = (centerAngleDeg + halfWidthDeg - 90) * Math.PI / 180;
+        const x1 = 200 + radius * Math.cos(a1);
+        const y1 = 205 + radius * Math.sin(a1);
+        const x2 = 200 + radius * Math.cos(a2);
+        const y2 = 205 + radius * Math.sin(a2);
+        return `M 200 205 L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+      },
+
+      renderTarget() {
+        const g = document.getElementById('wl-target-group');
+        const t = this.targetAngle;
+        g.innerHTML = `
+          <path d="${this.sectorPath(t, 20)}" fill="#D99B26" />
+          <path d="${this.sectorPath(t, 12)}" fill="#E07A5F" />
+          <path d="${this.sectorPath(t, 5)}"  fill="#3D6B59" />
+        `;
+      },
+
+      nextPrompt() {
+        if (this.bag.length === 0) this.refillBag();
+        const pair = this.bag.pop();
+        if (!pair) return;
+        this.lastPromptKey = `${pair[0]}|${pair[1]}`;
+        document.getElementById('wl-left').textContent = pair[0];
+        document.getElementById('wl-right').textContent = pair[1];
+      },
+
+      openCustomModal() {
+        document.getElementById('modal-wl-custom').classList.remove('hidden');
+        this.renderCustomList();
+      },
+
+      closeCustomModal() {
+        document.getElementById('modal-wl-custom').classList.add('hidden');
+      },
+
+      addCustomPair() {
+        const l = document.getElementById('wl-new-left').value.trim();
+        const r = document.getElementById('wl-new-right').value.trim();
+        if (!l || !r) { App.toast('Bitte beide Seiten ausfüllen'); return; }
+        this.customPairs.unshift([l, r]);
+        this.saveCustomPairs();
+        document.getElementById('wl-new-left').value = '';
+        document.getElementById('wl-new-right').value = '';
+        this.renderCustomList();
+        App.toast('Paar gespeichert!');
+      },
+
+      deleteCustomPair(idx) {
+        this.customPairs.splice(idx, 1);
+        this.saveCustomPairs();
+        this.renderCustomList();
+      },
+
+      renderCustomList() {
+        const el = document.getElementById('wl-custom-list');
+        if (this.customPairs.length === 0) {
+          el.innerHTML = `<p class="text-xs text-muted text-center py-3">Noch keine eigenen Paare angelegt.</p>`;
+          return;
+        }
+        el.innerHTML = this.customPairs.map((p, i) => `
+          <div class="flex items-center justify-between gap-2 bg-paper border border-line rounded-xl px-3 py-2">
+            <span class="text-sm font-semibold truncate">${p[0]} <span class="text-muted font-normal">↔</span> ${p[1]}</span>
+            <button onclick="Wavelength.deleteCustomPair(${i})" class="text-terracotta font-bold px-2">×</button>
+          </div>
+        `).join('');
+      },
+
+      spinTarget() {
+        // Zufälliger Winkel zwischen -70° und +70°
+        this.targetAngle = Math.round((Math.random() * 140) - 70);
+        this.shutterOpen = false;
+        this.renderTarget();
+        this.updateShutter();
+        document.getElementById('wl-result-badge').textContent = '';
+      },
+
+      setNeedle(angleDeg) {
+        this.needleAngle = Math.max(-85, Math.min(85, Number(angleDeg)));
+        document.getElementById('wl-needle').setAttribute('transform', `rotate(${this.needleAngle} 200 205)`);
+        document.getElementById('wl-slider').value = this.needleAngle;
+      },
+
+      toggleShutter() {
+        this.shutterOpen = !this.shutterOpen;
+        this.updateShutter();
+      },
+
+      updateShutter() {
+        const shutter = document.getElementById('wl-shutter');
+        const txt = document.getElementById('wl-shutter-text');
+        const btn = document.getElementById('wl-toggle-btn');
+        if (this.shutterOpen) {
+          shutter.style.opacity = '0';
+          txt.style.opacity = '0';
+          btn.textContent = 'Blende schließen';
+        } else {
+          shutter.style.opacity = '1';
+          txt.style.opacity = '0.9';
+          btn.textContent = 'Ziel kurz zeigen';
+        }
+      },
+
+      revealAndScore() {
+        this.shutterOpen = true;
+        this.updateShutter();
+        const diff = Math.abs(this.needleAngle - this.targetAngle);
+        let msg = 'Knapp daneben (0 Pkt)';
+        if (diff <= 5) msg = 'Volltreffer! +4 Punkte';
+        else if (diff <= 12) msg = 'Sehr nah! +3 Punkte';
+        else if (diff <= 20) msg = 'Treffer! +2 Punkte';
+        document.getElementById('wl-result-badge').textContent = msg;
+        App.toast(msg);
+      },
+
+      bindPointerOnDial() {
+        const svg = document.getElementById('wl-svg');
+        let dragging = false;
+        const updateFromEvent = (e) => {
+          const rect = svg.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const x = (clientX - rect.left) * (400 / rect.width);
+          const y = (clientY - rect.top) * (225 / rect.height);
+          const dx = x - 200;
+          const dy = 205 - y;
+          let angle = Math.atan2(dx, Math.max(10, dy)) * (180 / Math.PI);
+          this.setNeedle(angle);
+        };
+        svg.addEventListener('pointerdown', (e) => { dragging = true; updateFromEvent(e); });
+        window.addEventListener('pointermove', (e) => { if (dragging) updateFromEvent(e); });
+        window.addEventListener('pointerup', () => { dragging = false; });
+      },
+
+      async createDeck() {
+        const inp = document.getElementById('wi-new-deck-name');
+        const name = inp.value.trim();
+        if (!name) return;
+        const deck = { id: 'deck-' + Date.now(), name, cards: [] };
+        await DB.saveDeck(deck);
+        this.decks.push(deck);
+        this.currentDeckId = deck.id;
+        inp.value = '';
+        this.renderSelect();
+        this.renderManager();
+        App.toast(`Deck „${name}“ erstellt`);
+      },
+
+      async deleteCurrentDeck() {
+        if (this.decks.length <= 1) {
+          App.toast('Mindestens ein Deck muss bleiben.');
+          return;
+        }
+        const deck = this.getCurrentDeck();
+        if (!deck) return;
+        const text = document.getElementById('wi-deck-delete-text');
+        if (text) {
+          text.textContent = `Deck „${deck.name}“ (${deck.cards.length} Karten) wirklich dauerhaft löschen?`;
+        }
+        document.getElementById('modal-wi-deck-delete').classList.remove('hidden');
+      },
+
+      closeDeckDeleteConfirm() {
+        document.getElementById('modal-wi-deck-delete').classList.add('hidden');
+      },
+
+      async confirmDeleteDeck() {
+        const deck = this.getCurrentDeck();
+        if (!deck || this.decks.length <= 1) {
+          this.closeDeckDeleteConfirm();
+          return;
+        }
+        await DB.deleteDeck(deck.id);
+        this.decks = this.decks.filter(d => d.id !== deck.id);
+        this.currentDeckId = this.decks[0].id;
+        this.closeDeckDeleteConfirm();
+        this.renderSelect();
+        this.renderManager();
+        App.toast('Deck gelöscht');
+      },
+
+      async deleteCard(cardId) {
+        const deck = this.getCurrentDeck();
+        deck.cards = deck.cards.filter(c => c.id !== cardId);
+        await DB.saveDeck(deck);
+        this.renderManager();
+      },
+
+      // Fotos automatisch auf 420px verkleinern (schnell & Backup-freundlich)
+      compressImage(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const max = 420;
+              let w = img.width, h = img.height;
+              if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+              else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      },
+
+      async handleImageUpload(event) {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        const deck = this.getCurrentDeck();
+        App.toast(`Verarbeite ${files.length} Foto(s)…`);
+        for (const file of files) {
+          const dataUrl = await this.compressImage(file);
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 22) || 'Person';
+          deck.cards.push({ id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2,6), name: cleanName, emoji: null, img: dataUrl });
+        }
+        await DB.saveDeck(deck);
+        this.renderManager();
+        App.toast(`${files.length} Foto(s) gespeichert!`);
+        event.target.value = '';
+      }
+    };
+
+    /**
+     * 5. SPIEL 2: WER BIN ICH? (Persistent in IndexedDB + Gesichts-Crop-Editor)
+     */
+    const WhoAmI = {
+      decks: [],
+      currentDeckId: null,
+      downSet: new Set(),
+      seed: '',
+      roundSize: 16,
+
+      // Multi-Select State im Deck-Manager
+      selectMode: false,
+      selectedGroupIds: new Set(),
+
+      // Multi-Select State im Game-View (einzelne Gesichter/Karten)
+      boardSelectMode: false,
+      boardSelectedCardIds: new Set(),
+
+      // Gegner-Auswahl State
+      pickOpponentMode: false,
+      opponentCardId: null,
+
+      // Crop-Editor State
+      cropQueue: [],     // Array aus { src, editingGroupId?, initialNormBoxes? }
+      cropIndex: 0,
+      cropBoxes: [],     // Array aus { x, y, size } in px relativ zum angezeigten Bild
+      activeBoxIdx: -1,
+      addFaceMode: false,
+      dragState: null,
+
+      async init() {
+        await this.loadDecks();
+        this.bindCropEvents();
+        this.bindManagerDropAndPaste();
+      },
+
+      async loadDecks() {
+        this.decks = await DB.getAllDecks();
+        if (this.decks.length === 0) {
+          const emptyDeck = {
+            id: 'deck-main',
+            name: 'Mein Deck',
+            cards: []
+          };
+          await DB.saveDeck(emptyDeck);
+          this.decks = [emptyDeck];
+        }
+        if (!this.currentDeckId || !this.decks.some(d => d.id === this.currentDeckId)) {
+          this.currentDeckId = this.decks[0].id;
+        }
+        this.renderSelect();
+        this.renderBoard();
+        this.updateHomeCount();
+      },
+
+      getCurrentDeck() {
+        return this.decks.find(d => d.id === this.currentDeckId) || this.decks[0] || null;
+      },
+
+      updateHomeCount() {
+        const el = document.getElementById('home-whoami-count');
+        if (!el) return;
+        const totalCards = this.decks.reduce((sum, d) => sum + (d.cards ? d.cards.length : 0), 0);
+        el.textContent = `${this.decks.length} Deck(s) · ${totalCards} Karten`;
+      },
+
+      renderSelect() {
+        const optionsHtml = this.decks.map(d =>
+          `<option value="${d.id}" ${d.id === this.currentDeckId ? 'selected' : ''}>${d.name} (${d.cards.length})</option>`
+        ).join('');
+        const sel = document.getElementById('wi-deck-select');
+        if (sel) sel.innerHTML = optionsHtml;
+        const mgrSel = document.getElementById('wi-mgr-deck-select');
+        if (mgrSel) mgrSel.innerHTML = optionsHtml;
+      },
+
+      switchDeck(deckId) {
+        this.currentDeckId = deckId;
+        this.downSet.clear();
+        this.clearOpponent();
+        this.renderSelect();
+        this.renderBoard();
+      },
+
+      switchDeckFromManager(deckId) {
+        this.currentDeckId = deckId;
+        this.downSet.clear();
+        this.renderSelect();
+        this.renderManager();
+      },
+
+      toggleCard(cardId) {
+        if (this.pickOpponentMode) {
+          this.opponentCardId = cardId;
+          this.pickOpponentMode = false;
+          this.updateOpponentUi();
+          this.renderBoard();
+          return;
+        }
+        if (this.boardSelectMode) {
+          if (this.boardSelectedCardIds.has(cardId)) this.boardSelectedCardIds.delete(cardId);
+          else this.boardSelectedCardIds.add(cardId);
+          this.updateBoardSelectUi();
+          this.renderBoard();
+          return;
+        }
+        if (this.downSet.has(cardId)) this.downSet.delete(cardId);
+        else this.downSet.add(cardId);
+        this.renderBoard();
+      },
+
+      togglePickOpponentMode() {
+        this.pickOpponentMode = !this.pickOpponentMode;
+        if (this.pickOpponentMode) {
+          this.boardSelectMode = false;
+          this.boardSelectedCardIds.clear();
+          this.updateBoardSelectUi();
+        }
+        this.updateOpponentUi();
+        this.renderBoard();
+      },
+
+      pickRandomOpponent() {
+        const cards = this.getActiveCards();
+        if (cards.length === 0) return;
+        const pick = cards[Math.floor(Math.random() * cards.length)];
+        this.opponentCardId = pick.id;
+        this.pickOpponentMode = false;
+        this.updateOpponentUi();
+        this.renderBoard();
+      },
+
+      clearOpponent() {
+        this.opponentCardId = null;
+        this.pickOpponentMode = false;
+        this.updateOpponentUi();
+      },
+
+      updateOpponentUi() {
+        const slot = document.getElementById('wi-opponent-slot');
+        const btn = document.getElementById('wi-opponent-btn');
+        const randBtn = document.getElementById('wi-opponent-random-btn');
+        if (randBtn) {
+          randBtn.classList.toggle('hidden', !this.pickOpponentMode);
+        }
+        if (btn) {
+          btn.textContent = this.pickOpponentMode ? 'Abbrechen' : 'Gegner wählen';
+          btn.className = this.pickOpponentMode
+            ? 'btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold shadow-sm whitespace-nowrap'
+            : 'btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold shadow-sm whitespace-nowrap';
+        }
+        if (!slot) return;
+        const deck = this.getCurrentDeck();
+        const card = deck?.cards?.find(c => c.id === this.opponentCardId);
+        if (card && card.img) {
+          slot.className = 'w-24 aspect-square rounded-2xl bg-card border-2 border-terracotta overflow-hidden shadow-tactile';
+          slot.innerHTML = `<img src="${card.img}" alt="" class="w-full h-full object-cover" />`;
+        } else {
+          slot.className = 'w-24 aspect-square rounded-2xl bg-card border-2 border-dashed border-line flex items-center justify-center overflow-hidden shadow-sm';
+          slot.innerHTML = `<span class="text-[10px] font-bold text-muted uppercase tracking-wider text-center px-1">Kein Gegner</span>`;
+        }
+      },
+
+      toggleBoardSelectMode() {
+        this.boardSelectMode = !this.boardSelectMode;
+        if (this.boardSelectMode) {
+          this.pickOpponentMode = false;
+          this.updateOpponentUi();
+        }
+        if (!this.boardSelectMode) this.boardSelectedCardIds.clear();
+        this.updateBoardSelectUi();
+        this.renderBoard();
+      },
+
+      updateBoardSelectUi() {
+        const modeBtn = document.getElementById('wi-board-select-btn');
+        const delBtn = document.getElementById('wi-board-delete-btn');
+        const cntEl = document.getElementById('wi-board-selected-count');
+        if (modeBtn) {
+          modeBtn.textContent = this.boardSelectMode ? 'Abbrechen' : 'Auswählen';
+          modeBtn.className = this.boardSelectMode
+            ? 'btn-press px-3.5 py-2 rounded-xl bg-ink text-paper text-sm font-bold'
+            : 'btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold';
+        }
+        if (delBtn && cntEl) {
+          cntEl.textContent = this.boardSelectedCardIds.size;
+          delBtn.classList.toggle('hidden', !this.boardSelectMode || this.boardSelectedCardIds.size === 0);
+        }
+      },
+
+      openBoardDeleteConfirm() {
+        if (this.boardSelectedCardIds.size === 0) return;
+        const text = document.getElementById('wi-board-delete-text');
+        if (text) {
+          text.textContent = `${this.boardSelectedCardIds.size} ausgewählte Karte(n)/Gesicht(er) dauerhaft aus diesem Deck entfernen?`;
+        }
+        document.getElementById('modal-wi-board-delete').classList.remove('hidden');
+      },
+
+      closeBoardDeleteConfirm() {
+        document.getElementById('modal-wi-board-delete').classList.add('hidden');
+      },
+
+      async confirmBoardDelete() {
+        const deck = this.getCurrentDeck();
+        if (!deck || this.boardSelectedCardIds.size === 0) {
+          this.closeBoardDeleteConfirm();
+          return;
+        }
+        const before = deck.cards.length;
+        // Nur die jeweils ausgewählten Karten/Gesichter entfernen (nicht die ganze Gruppe)
+        deck.cards = deck.cards.filter(c => !this.boardSelectedCardIds.has(c.id));
+        const removed = before - deck.cards.length;
+        this.boardSelectedCardIds.forEach(id => this.downSet.delete(id));
+        await DB.saveDeck(deck);
+
+        this.boardSelectedCardIds.clear();
+        this.boardSelectMode = false;
+        this.closeBoardDeleteConfirm();
+        this.updateBoardSelectUi();
+        this.renderSelect();
+        this.renderBoard();
+        this.updateHomeCount();
+        App.toast(`${removed} Karte(n) entfernt`);
+      },
+
+      resetBoard() {
+        this.downSet.clear();
+        this.renderBoard();
+      },
+
+      openDeckManager() {
+        document.getElementById('modal-deck').classList.remove('hidden');
+        document.getElementById('wi-mgr-overview').classList.remove('hidden');
+        document.getElementById('wi-crop-view').classList.add('hidden');
+        document.getElementById('wi-new-deck-bar').classList.add('hidden');
+        this.selectMode = false;
+        this.selectedGroupIds.clear();
+        this.updateSelectUi();
+        this.renderSelect();
+        this.renderManager();
+      },
+
+      closeDeckManager() {
+        document.getElementById('modal-deck').classList.add('hidden');
+        this.selectMode = false;
+        this.selectedGroupIds.clear();
+        this.renderSelect();
+        this.renderBoard();
+        this.updateHomeCount();
+      },
+
+      toggleSelectMode() {
+        this.selectMode = !this.selectMode;
+        if (!this.selectMode) this.selectedGroupIds.clear();
+        this.updateSelectUi();
+        this.renderManager();
+      },
+
+      updateSelectUi() {
+        const modeBtn = document.getElementById('wi-select-mode-btn');
+        const delBtn = document.getElementById('wi-delete-selected-btn');
+        const cntEl = document.getElementById('wi-selected-count');
+        if (modeBtn) {
+          modeBtn.textContent = this.selectMode ? 'Abbrechen' : 'Auswählen';
+          modeBtn.className = this.selectMode
+            ? 'btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold'
+            : 'btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
+        }
+        if (delBtn && cntEl) {
+          cntEl.textContent = this.selectedGroupIds.size;
+          delBtn.classList.toggle('hidden', !this.selectMode || this.selectedGroupIds.size === 0);
+        }
+      },
+
+      toggleGroupSelection(groupId) {
+        if (this.selectedGroupIds.has(groupId)) this.selectedGroupIds.delete(groupId);
+        else this.selectedGroupIds.add(groupId);
+        this.updateSelectUi();
+        this.renderManager();
+      },
+
+      async deleteSelectedCards() {
+        if (this.selectedGroupIds.size === 0) return;
+        const deck = this.getCurrentDeck();
+        if (!deck) return;
+        const before = deck.cards.length;
+        deck.cards = deck.cards.filter(c => !this.selectedGroupIds.has(c.groupId || c.id));
+        const removed = before - deck.cards.length;
+        await DB.saveDeck(deck);
+        this.selectedGroupIds.clear();
+        this.selectMode = false;
+        this.updateSelectUi();
+        this.renderSelect();
+        this.renderManager();
+        App.toast(`${removed} Karte(n) gelöscht`);
+      },
+
+      closeDeckManager() {
+        document.getElementById('modal-deck').classList.add('hidden');
+        this.renderSelect();
+        this.renderBoard();
+        this.updateHomeCount();
+      },
+
+      createDeckPrompt() {
+        const bar = document.getElementById('wi-new-deck-bar');
+        bar.classList.remove('hidden');
+        document.getElementById('wi-new-deck-name').focus();
+      },
+
+      async createDeck() {
+        const inp = document.getElementById('wi-new-deck-name');
+        const name = inp.value.trim();
+        if (!name) return;
+        const deck = { id: 'deck-' + Date.now(), name, cards: [] };
+        await DB.saveDeck(deck);
+        this.decks.push(deck);
+        this.currentDeckId = deck.id;
+        inp.value = '';
+        document.getElementById('wi-new-deck-bar').classList.add('hidden');
+        this.renderSelect();
+        this.renderManager();
+        App.toast(`Deck „${name}“ erstellt`);
+      },
+
+      async deleteCurrentDeck() {
+        if (this.decks.length <= 1) {
+          App.toast('Mindestens ein Deck muss bleiben.');
+          return;
+        }
+        const deck = this.getCurrentDeck();
+        if (!deck) return;
+        const text = document.getElementById('wi-deck-delete-text');
+        if (text) {
+          text.textContent = `Deck „${deck.name}“ (${deck.cards.length} Karten) wirklich dauerhaft löschen?`;
+        }
+        document.getElementById('modal-wi-deck-delete').classList.remove('hidden');
+      },
+
+      closeDeckDeleteConfirm() {
+        document.getElementById('modal-wi-deck-delete').classList.add('hidden');
+      },
+
+      async confirmDeleteDeck() {
+        const deck = this.getCurrentDeck();
+        if (!deck || this.decks.length <= 1) {
+          this.closeDeckDeleteConfirm();
+          return;
+        }
+        await DB.deleteDeck(deck.id);
+        this.decks = this.decks.filter(d => d.id !== deck.id);
+        this.currentDeckId = this.decks[0].id;
+        this.closeDeckDeleteConfirm();
+        this.renderSelect();
+        this.renderManager();
+        App.toast('Deck gelöscht');
+      },
+
+      async deleteCard(cardId) {
+        const deck = this.getCurrentDeck();
+        deck.cards = deck.cards.filter(c => c.id !== cardId);
+        await DB.saveDeck(deck);
+        this.renderSelect();
+        this.renderManager();
+      },
+
+      async deleteEditingCard() {
+        const item = this.cropQueue[this.cropIndex];
+        if (!item || !item.editingGroupId) return;
+        const deck = this.getCurrentDeck();
+        deck.cards = deck.cards.filter(c => (c.groupId || c.id) !== item.editingGroupId);
+        await DB.saveDeck(deck);
+        this.cancelCrop();
+        App.toast('Karte(n) gelöscht');
+      },
+
+      getCardGroups(deck) {
+        const map = new Map();
+        for (const c of (deck?.cards || [])) {
+          const gid = c.groupId || c.id;
+          if (!map.has(gid)) {
+            map.set(gid, { groupId: gid, cards: [c] });
+          } else {
+            map.get(gid).cards.push(c);
+          }
+        }
+        return Array.from(map.values());
+      },
+
+      renderManager() {
+        const deck = this.getCurrentDeck();
+        if (!deck) return;
+        const countEl = document.getElementById('wi-mgr-count');
+        if (countEl) countEl.textContent = deck.cards.length;
+        const list = document.getElementById('wi-mgr-list');
+        const groups = this.getCardGroups(deck);
+        if (groups.length === 0) {
+          list.innerHTML = `<p class="col-span-full text-sm text-muted text-center py-10">Noch keine Fotos. Tippe oben auf <b>„+ Foto“</b>, ziehe Bilder hierher oder füge eine URL ein.</p>`;
+          return;
+        }
+        list.innerHTML = groups.map(g => {
+          const first = g.cards[0];
+          const extraCount = g.cards.length - 1;
+          const isSelected = this.selectedGroupIds.has(g.groupId);
+          const clickAction = this.selectMode
+            ? `WhoAmI.toggleGroupSelection('${g.groupId}')`
+            : `WhoAmI.editExistingGroup('${g.groupId}')`;
+          return `
+            <div onclick="${clickAction}" class="btn-press cursor-pointer aspect-square rounded-2xl bg-paper border-2 ${isSelected ? 'border-terracotta ring-2 ring-terracotta/50' : 'border-line'} overflow-hidden relative shadow-sm">
+              ${first.img ? `<img src="${first.img}" alt="" class="w-full h-full object-cover" />` : `<span class="text-xs text-muted">Foto fehlt</span>`}
+              ${extraCount > 0 ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-lg bg-ink/85 text-paper text-[10px] font-bold shadow">+${extraCount}</span>` : ''}
+              ${this.selectMode ? `<span class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full border-2 ${isSelected ? 'bg-terracotta border-white text-white' : 'bg-paper/85 border-ink/40'} flex items-center justify-center text-xs font-bold shadow">${isSelected ? '✓' : ''}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      },
+
+      // --- DRAG & DROP, PASTE & URL-IMPORT ---
+      bindManagerDropAndPaste() {
+        const modal = document.getElementById('modal-deck');
+        if (!modal) return;
+
+        modal.addEventListener('dragover', (e) => {
+          if (!document.getElementById('wi-mgr-overview').classList.contains('hidden')) {
+            e.preventDefault();
+          }
+        });
+
+        modal.addEventListener('drop', async (e) => {
+          if (document.getElementById('wi-mgr-overview').classList.contains('hidden')) return;
+          e.preventDefault();
+          const files = Array.from(e.dataTransfer?.files || []).filter(f => f.type.startsWith('image/'));
+          if (files.length > 0) {
+            await this.queueFiles(files);
+            return;
+          }
+          const url = e.dataTransfer?.getData('text/uri-list') || e.dataTransfer?.getData('text/plain');
+          if (url && url.startsWith('http')) {
+            await this.loadImageFromUrl(url);
+          }
+        });
+
+        window.addEventListener('paste', async (e) => {
+          if (modal.classList.contains('hidden')) return;
+          if (document.getElementById('wi-mgr-overview').classList.contains('hidden')) return;
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+          const items = Array.from(e.clipboardData?.items || []);
+          const imgFiles = items.filter(it => it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+          if (imgFiles.length > 0) {
+            e.preventDefault();
+            await this.queueFiles(imgFiles);
+            return;
+          }
+          const txt = e.clipboardData?.getData('text/plain')?.trim();
+          if (txt && /^https?:\/\//i.test(txt)) {
+            e.preventDefault();
+            await this.loadImageFromUrl(txt);
+          }
+        });
+      },
+
+      handleUrlPaste(event) {
+        setTimeout(() => {
+          const val = event.target.value.trim();
+          if (val && /^https?:\/\//i.test(val)) {
+            this.loadImageFromUrl(val);
+            event.target.value = '';
+          }
+        }, 20);
+      },
+
+      async loadImageFromUrl(rawUrl) {
+        const url = (rawUrl || '').trim();
+        if (!/^https?:\/\//i.test(url)) return;
+        App.toast('Lade Bild…');
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP');
+          const blob = await res.blob();
+          if (!blob.type.startsWith('image/')) {
+            App.toast('Link ist kein Bild');
+            return;
+          }
+          const src = await this.readFileAsDataUrl(blob);
+          this.startCropQueue([{ src, editingGroupId: null, initialNormBoxes: [] }]);
+        } catch (e) {
+          App.toast('Bild konnte nicht geladen werden (CORS blockiert?)');
+        }
+      },
+
+      async queueFiles(files) {
+        if (!files.length) return;
+        App.toast(`Lade ${files.length} Foto(s)…`);
+        const queue = [];
+        for (const file of files) {
+          const src = await this.readFileAsDataUrl(file);
+          queue.push({ src, editingGroupId: null, initialNormBoxes: [] });
+        }
+        this.startCropQueue(queue);
+      },
+
+      // --- FOTO UPLOAD & CROP-EDITOR ---
+      readFileAsDataUrl(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              // Originalbild auf max. 1200px begrenzen, damit IndexedDB flott bleibt
+              const max = 1200;
+              let w = img.width, h = img.height;
+              if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+              else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.85));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      },
+
+      async handleImageUpload(event) {
+        const files = Array.from(event.target.files || []);
+        event.target.value = '';
+        await this.queueFiles(files);
+      },
+
+      editExistingGroup(groupId) {
+        const deck = this.getCurrentDeck();
+        const cards = (deck?.cards || []).filter(c => (c.groupId || c.id) === groupId);
+        if (!cards.length) return;
+        const first = cards[0];
+        const initialNormBoxes = cards
+          .map(c => c.cropNorm)
+          .filter(Boolean);
+        this.startCropQueue([{
+          src: first.originalImg || first.img,
+          editingGroupId: groupId,
+          initialNormBoxes
+        }]);
+      },
+
+      startCropQueue(queue) {
+        this.cropQueue = queue;
+        this.cropIndex = 0;
+        document.getElementById('wi-mgr-overview').classList.add('hidden');
+        document.getElementById('wi-crop-view').classList.remove('hidden');
+        this.loadCurrentCropImage();
+      },
+
+      loadCurrentCropImage() {
+        const item = this.cropQueue[this.cropIndex];
+        if (!item) { this.cancelCrop(); return; }
+        const img = document.getElementById('wi-crop-img');
+        document.getElementById('wi-crop-progress').textContent = item.editingGroupId
+          ? 'Karte bearbeiten'
+          : `Foto ${this.cropIndex + 1} / ${this.cropQueue.length}`;
+        document.getElementById('wi-crop-delete-card-btn').classList.toggle('hidden', !item.editingGroupId);
+        document.getElementById('wi-crop-next-btn').textContent = (this.cropIndex === this.cropQueue.length - 1) ? 'Speichern' : 'Nächstes';
+
+        img.onload = () => {
+          const rect = img.getBoundingClientRect();
+          if (item.initialNormBoxes && item.initialNormBoxes.length > 0) {
+            this.cropBoxes = item.initialNormBoxes.map(nb => ({
+              x: nb.x * rect.width,
+              y: nb.y * rect.height,
+              size: nb.size * Math.min(rect.width, rect.height)
+            }));
+            this.activeBoxIdx = this.cropBoxes.length - 1;
+            this.addFaceMode = false;
+          } else {
+            this.cropBoxes = [];
+            this.activeBoxIdx = -1;
+            this.addFaceMode = true; // Initial direkt ziehen können
+          }
+          this.updateAddFaceBtn();
+          this.renderCropBoxes();
+        };
+        img.src = item.src;
+      },
+
+      toggleAddFaceMode() {
+        this.addFaceMode = !this.addFaceMode;
+        this.updateAddFaceBtn();
+      },
+
+      updateAddFaceBtn() {
+        const btn = document.getElementById('wi-add-face-btn');
+        if (!btn) return;
+        if (this.addFaceMode) {
+          btn.className = 'btn-press px-3.5 py-2.5 rounded-xl bg-white text-ink border border-white text-xs sm:text-sm font-bold';
+          btn.textContent = '+ Gesicht (ziehen)';
+        } else {
+          btn.className = 'btn-press px-3.5 py-2.5 rounded-xl bg-paper/15 border border-paper/25 text-paper text-xs sm:text-sm font-bold';
+          btn.textContent = '+ Gesicht';
+        }
+      },
+
+      removeCropBox(idx, e) {
+        if (e) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+        this.cropBoxes.splice(idx, 1);
+        if (this.cropBoxes.length === 0) {
+          this.activeBoxIdx = -1;
+          this.addFaceMode = true;
+          this.updateAddFaceBtn();
+        } else {
+          this.activeBoxIdx = Math.max(0, this.cropBoxes.length - 1);
+        }
+        this.renderCropBoxes();
+      },
+
+      renderCropBoxes() {
+        const wrap = document.getElementById('wi-crop-boxes');
+        wrap.innerHTML = this.cropBoxes.map((b, i) => `
+          <div data-box="${i}" style="left:${b.x}px;top:${b.y}px;width:${b.size}px;height:${b.size}px;"
+            class="absolute border-2 ${i === this.activeBoxIdx ? 'border-white shadow-[0_0_0_2px_rgba(0,0,0,0.6)]' : 'border-white/70'} bg-white/10 cursor-move touch-none">
+            <button type="button" onpointerdown="event.stopPropagation()" onclick="WhoAmI.removeCropBox(${i}, event)" class="absolute -top-3 -right-3 w-7 h-7 rounded-full bg-terracotta text-white text-sm font-bold flex items-center justify-center shadow z-20">×</button>
+            <div data-resize="nw" data-box="${i}" class="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-white border-2 border-ink cursor-nwse-resize"></div>
+            <div data-resize="sw" data-box="${i}" class="absolute -bottom-2.5 -left-2.5 w-6 h-6 rounded-full bg-white border-2 border-ink cursor-nesw-resize"></div>
+            <div data-resize="se" data-box="${i}" class="absolute -bottom-2.5 -right-2.5 w-6 h-6 rounded-full bg-white border-2 border-ink cursor-nwse-resize"></div>
+          </div>
+        `).join('');
+      },
+
+      bindCropEvents() {
+        const stage = document.getElementById('wi-crop-boxes');
+        if (!stage) return;
+
+        stage.addEventListener('pointerdown', (e) => {
+          const boxEl = e.target.closest('[data-box]');
+          const img = document.getElementById('wi-crop-img');
+          const rect = img.getBoundingClientRect();
+
+          // Neue Box aufziehen, wenn addFaceMode aktiv ist oder noch keine Box existiert
+          if ((!boxEl && this.addFaceMode) || this.cropBoxes.length === 0) {
+            const startPxX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const startPxY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+            const newIdx = this.cropBoxes.length;
+            this.cropBoxes.push({ x: startPxX, y: startPxY, size: 1 });
+            this.activeBoxIdx = newIdx;
+            this.dragState = {
+              mode: 'create',
+              idx: newIdx,
+              anchorX: startPxX,
+              anchorY: startPxY
+            };
+            e.preventDefault();
+            stage.setPointerCapture?.(e.pointerId);
+            this.renderCropBoxes();
+            return;
+          }
+
+          if (!boxEl) return;
+          const idx = Number(boxEl.getAttribute('data-box'));
+          const corner = e.target.getAttribute('data-resize');
+          this.activeBoxIdx = idx;
+          const b = this.cropBoxes[idx];
+          this.dragState = {
+            mode: corner ? 'resize' : 'move',
+            idx,
+            corner,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: b.x,
+            origY: b.y,
+            origSize: b.size
+          };
+          e.preventDefault();
+          stage.setPointerCapture?.(e.pointerId);
+          this.renderCropBoxes();
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!this.dragState) return;
+          const img = document.getElementById('wi-crop-img');
+          const rect = img.getBoundingClientRect();
+          const st = this.dragState;
+          const b = this.cropBoxes[st.idx];
+          if (!b) return;
+          const minSize = 24;
+
+          if (st.mode === 'create') {
+            const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+            const dx = curX - st.anchorX;
+            const dy = curY - st.anchorY;
+            const maxX = dx >= 0 ? rect.width - st.anchorX : st.anchorX;
+            const maxY = dy >= 0 ? rect.height - st.anchorY : st.anchorY;
+            const size = Math.max(1, Math.min(Math.max(Math.abs(dx), Math.abs(dy)), maxX, maxY));
+            b.size = size;
+            b.x = dx >= 0 ? st.anchorX : st.anchorX - size;
+            b.y = dy >= 0 ? st.anchorY : st.anchorY - size;
+          } else if (st.mode === 'move') {
+            const dx = e.clientX - st.startX;
+            const dy = e.clientY - st.startY;
+            b.x = Math.max(0, Math.min(rect.width - b.size, st.origX + dx));
+            b.y = Math.max(0, Math.min(rect.height - b.size, st.origY + dy));
+          } else {
+            const dx = e.clientX - st.startX;
+            const dy = e.clientY - st.startY;
+            let delta = 0;
+            if (st.corner === 'se') delta = Math.max(dx, dy);
+            else if (st.corner === 'sw') delta = Math.max(-dx, dy);
+            else if (st.corner === 'ne') delta = Math.max(dx, -dy);
+            else if (st.corner === 'nw') delta = Math.max(-dx, -dy);
+
+            let newSize = Math.max(minSize, Math.min(Math.min(rect.width, rect.height), st.origSize + delta));
+            let newX = st.origX;
+            let newY = st.origY;
+            if (st.corner === 'sw' || st.corner === 'nw') newX = st.origX + (st.origSize - newSize);
+            if (st.corner === 'ne' || st.corner === 'nw') newY = st.origY + (st.origSize - newSize);
+
+            if (newX < 0) { newSize += newX; newX = 0; }
+            if (newY < 0) { newSize += newY; newY = 0; }
+            if (newX + newSize > rect.width) newSize = rect.width - newX;
+            if (newY + newSize > rect.height) newSize = rect.height - newY;
+
+            b.x = newX;
+            b.y = newY;
+            b.size = Math.max(minSize, newSize);
+          }
+          this.renderCropBoxes();
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (!this.dragState) return;
+          if (this.dragState.mode === 'create') {
+            const b = this.cropBoxes[this.dragState.idx];
+            if (b && b.size < 20) {
+              this.cropBoxes.splice(this.dragState.idx, 1);
+            } else {
+              this.addFaceMode = false;
+              this.updateAddFaceBtn();
+            }
+            this.renderCropBoxes();
+          }
+          this.dragState = null;
+        });
+      },
+
+      renderCroppedDataUrl(src, box, displayW, displayH) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const scaleX = img.naturalWidth / displayW;
+            const scaleY = img.naturalHeight / displayH;
+            const sx = box.x * scaleX;
+            const sy = box.y * scaleY;
+            const sSize = box.size * scaleX;
+            const outSize = 420;
+            const canvas = document.createElement('canvas');
+            canvas.width = outSize;
+            canvas.height = outSize;
+            canvas.getContext('2d').drawImage(img, sx, sy, sSize, sSize, 0, 0, outSize, outSize);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = src;
+        });
+      },
+
+      centerCropDataUrl(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const s = Math.min(img.naturalWidth, img.naturalHeight);
+            const sx = (img.naturalWidth - s) / 2;
+            const sy = (img.naturalHeight - s) / 2;
+            const outSize = 420;
+            const canvas = document.createElement('canvas');
+            canvas.width = outSize;
+            canvas.height = outSize;
+            canvas.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, outSize, outSize);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.src = src;
+        });
+      },
+
+      async saveCurrentCrop() {
+        const item = this.cropQueue[this.cropIndex];
+        const img = document.getElementById('wi-crop-img');
+        const rect = img.getBoundingClientRect();
+        const minDim = Math.min(rect.width, rect.height) || 1;
+        const deck = this.getCurrentDeck();
+        const groupId = item.editingGroupId || ('g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+
+        const newCards = [];
+        if (this.cropBoxes.length === 0) {
+          // Falls keine Box gezogen wurde: automatisch zentrierten 1:1 Ausschnitt nehmen
+          const url = await this.centerCropDataUrl(item.src);
+          newCards.push({
+            id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            groupId,
+            img: url,
+            originalImg: item.src,
+            cropNorm: null
+          });
+        } else {
+          for (const box of this.cropBoxes) {
+            const url = await this.renderCroppedDataUrl(item.src, box, rect.width, rect.height);
+            newCards.push({
+              id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              groupId,
+              img: url,
+              originalImg: item.src,
+              cropNorm: {
+                x: box.x / (rect.width || 1),
+                y: box.y / (rect.height || 1),
+                size: box.size / minDim
+              }
+            });
+          }
+        }
+
+        if (item.editingGroupId) {
+          // Alte Karten dieser Gruppe an derselben Position durch die neuen ersetzen
+          const firstIdx = deck.cards.findIndex(c => (c.groupId || c.id) === item.editingGroupId);
+          deck.cards = deck.cards.filter(c => (c.groupId || c.id) !== item.editingGroupId);
+          if (firstIdx !== -1) {
+            deck.cards.splice(firstIdx, 0, ...newCards);
+          } else {
+            deck.cards.push(...newCards);
+          }
+        } else {
+          deck.cards.push(...newCards);
+        }
+        await DB.saveDeck(deck);
+      },
+
+      async cropNext() {
+        await this.saveCurrentCrop();
+        if (this.cropIndex < this.cropQueue.length - 1) {
+          this.cropIndex++;
+          this.loadCurrentCropImage();
+        } else {
+          this.cancelCrop();
+          App.toast('Gespeichert!');
+        }
+      },
+
+      async cropFinishAll() {
+        await this.saveCurrentCrop();
+        const deck = this.getCurrentDeck();
+        for (let i = this.cropIndex + 1; i < this.cropQueue.length; i++) {
+          const item = this.cropQueue[i];
+          const url = await this.centerCropDataUrl(item.src);
+          deck.cards.push({ id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2,6), img: url, originalImg: item.src });
+        }
+        await DB.saveDeck(deck);
+        this.cancelCrop();
+        App.toast('Alle Fotos gespeichert!');
+      },
+
+      cancelCrop() {
+        this.cropQueue = [];
+        document.getElementById('wi-crop-view').classList.add('hidden');
+        document.getElementById('wi-mgr-overview').classList.remove('hidden');
+        this.renderSelect();
+        this.renderManager();
+      },
+      // Deterministischer Zufallsgenerator für identische Karten auf beiden Geräten
+      seededRandom(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+        }
+        return function() {
+          h += 0x6D2B79F5;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      },
+
+      applySync() {
+        const newSeed = document.getElementById('wi-seed-input').value.trim();
+        const newSize = Number(document.getElementById('wi-round-size').value) || 0;
+        if (newSeed === this.seed && newSize === this.roundSize) return;
+        this.seed = newSeed;
+        this.roundSize = newSize;
+        this.downSet.clear();
+        this.clearOpponent();
+        this.renderBoard();
+      },
+
+      newSyncCode() {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('wi-seed-input').value = code;
+        this.applySync();
+        App.toast(`Sync-Code: ${code} (auf dem 2. Gerät eingeben)`);
+      },
+
+      getActiveCards() {
+        const deck = this.getCurrentDeck();
+        if (!deck) return [];
+        let cards = [...deck.cards];
+        if (this.seed) {
+          // Alphabetisch vorsortieren, damit die Basisreihenfolge auf beiden Geräten gleich ist
+          cards.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+          const rand = this.seededRandom(this.seed);
+          for (let i = cards.length - 1; i > 0; i--) {
+            const j = Math.floor(rand() * (i + 1));
+            [cards[i], cards[j]] = [cards[j], cards[i]];
+          }
+        }
+        if (this.roundSize > 0 && cards.length > this.roundSize) {
+          cards = cards.slice(0, this.roundSize);
+        }
+        return cards;
+      },
+      renderBoard() {
+        const deck = this.getCurrentDeck();
+        const board = document.getElementById('wi-board');
+        const cards = this.getActiveCards();
+        if (!deck || cards.length === 0) {
+          board.innerHTML = `<div class="col-span-full bg-card border-2 border-dashed border-line rounded-2xl p-10 text-center text-muted">
+            Noch keine Fotos in diesem Deck. Tippe oben auf <b>„Decks & Fotos“</b>, um Fotos hinzuzufügen.
+          </div>`;
+          return;
+        }
+        let html = cards.map(c => {
+          const isDown = !this.boardSelectMode && !this.pickOpponentMode && this.downSet.has(c.id);
+          const isSelected = this.boardSelectMode && this.boardSelectedCardIds.has(c.id);
+          const isOpponent = this.pickOpponentMode && this.opponentCardId === c.id;
+          return `
+            <div onclick="WhoAmI.toggleCard('${c.id}')" class="flip-card cursor-pointer ${isDown ? 'is-down' : ''}">
+              <div class="flip-card-inner bg-card border-2 ${(isSelected || isOpponent) ? 'border-terracotta ring-2 ring-terracotta/50' : (this.pickOpponentMode ? 'border-cobalt/30' : 'border-line')} rounded-2xl overflow-hidden shadow-tactile flex flex-col relative">
+                <div class="aspect-square bg-paper flex items-center justify-center overflow-hidden">
+                  ${c.img
+                    ? `<img src="${c.img}" alt="" class="w-full h-full object-cover" />`
+                    : `<span class="text-sm font-bold text-muted px-2 text-center">Foto fehlt</span>`}
+                </div>
+                ${this.boardSelectMode ? `<span class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full border-2 ${isSelected ? 'bg-terracotta border-white text-white' : 'bg-paper/85 border-ink/40'} flex items-center justify-center text-xs font-bold shadow">${isSelected ? '✓' : ''}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        board.innerHTML = html;
+      }
+    };
+
+    /**
+     * 6. SPIEL 3: FARBE RATEN (HUES & CUES RASTER 16 x 30, A-P / 1-30)
+     */
+    const ColorGame = {
+      cols: 30,
+      rows: 16,
+      rowLabels: 'ABCDEFGHIJKLMNOP'.split(''),
+      mode: 'free',  // 'free' | 'cards'
+      phase: 'pick', // 'pick' | 'guess' | 'reveal'
+      secret: null,  // { r, c, coord, hex }
+      guess: null,
+      cardOptions: [],
+      cardCovered: false,
+
+      init() {
+        this.renderGrid();
+      },
+
+      setMode(m) {
+        this.mode = m;
+        const btnFree = document.getElementById('col-mode-free');
+        const btnCards = document.getElementById('col-mode-cards');
+        if (m === 'free') {
+          btnFree.className = 'btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold';
+          btnCards.className = 'btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
+        } else {
+          btnCards.className = 'btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold';
+          btnFree.className = 'btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
+        }
+        this.reset();
+        if (m === 'cards') {
+          this.drawFourCard();
+        }
+      },
+
+      drawFourCard() {
+        const picked = [];
+        const used = new Set();
+        while (picked.length < 4) {
+          const r = Math.floor(Math.random() * this.rows);
+          const c = Math.floor(Math.random() * this.cols);
+          const key = `${r}-${c}`;
+          if (used.has(key)) continue;
+          used.add(key);
+          picked.push({ r, c, coord: `${this.rowLabels[r]}${c + 1}`, hex: this.cellColor(r, c) });
+        }
+        this.cardOptions = picked;
+        this.cardCovered = false;
+        this.secret = null;
+        this.renderCardPanel();
+      },
+
+      toggleCardCover() {
+        this.cardCovered = !this.cardCovered;
+        this.renderCardPanel();
+      },
+
+      pickCardOption(idx) {
+        if (this.phase !== 'pick' || this.cardCovered) return;
+        const opt = this.cardOptions[idx];
+        if (!opt) return;
+        this.secret = opt;
+        document.getElementById('col-swatch-a').style.background = opt.hex;
+        document.getElementById('col-hex-a').textContent = `Feld ${opt.coord}`;
+        this.renderCardPanel();
+      },
+
+      renderCardPanel() {
+        const panel = document.getElementById('col-card-panel');
+        const grid = document.getElementById('col-card-grid');
+        const overlay = document.getElementById('col-card-overlay');
+        const coverBtn = document.getElementById('col-card-cover-btn');
+        if (!panel || !grid || !overlay || !coverBtn) return;
+
+        if (this.mode !== 'cards' || this.phase !== 'pick') {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+
+        if (this.cardCovered) {
+          grid.classList.add('hidden');
+          overlay.classList.remove('hidden');
+          coverBtn.textContent = 'Karte zeigen';
+          return;
+        }
+
+        grid.classList.remove('hidden');
+        overlay.classList.add('hidden');
+        coverBtn.textContent = 'Karte abdecken';
+
+        grid.innerHTML = this.cardOptions.map((opt, idx) => {
+          const selected = this.secret && this.secret.coord === opt.coord;
+          return `
+            <button type="button" onclick="ColorGame.pickCardOption(${idx})"
+              class="btn-press rounded-xl p-2 bg-card/10 border-2 ${selected ? 'border-white ring-2 ring-white/60' : 'border-paper/20'} flex flex-col items-center gap-1.5">
+              <div class="w-full h-16 rounded-lg border border-black/30" style="background:${opt.hex}"></div>
+              <span class="font-mono text-xs font-bold text-paper">${opt.coord}</span>
+            </button>
+          `;
+        }).join('');
+      },
+
+      resizeCanvas() {
+        // Grid ist CSS-basiert, kein Canvas-Resize nötig
+      },
+
+      // Exakte Farbanordnung nach Hues & Cues Board (16x30)
+      cellColor(r, c) {
+        const u = c / (this.cols - 1); // 0..1 links -> rechts
+        const v = r / (this.rows - 1); // 0..1 oben -> unten
+
+        // Farbton-Mapping wie auf dem Brett:
+        // Oben (v=0): Rot/Braun (0°) -> Rot -> Magenta (320°) -> Lila/Blau (255°)
+        // Mitte (v=0.5): Orange/Gelb (45°) -> Rosa/Weiß -> Hellblau (205°)
+        // Unten (v=1): Gelbgrün (75°) -> Grün (140°) -> Türkis/Cyan (195°)
+        let hue;
+        let sat = 86;
+        let light = 50;
+
+        if (v <= 0.5) {
+          const t = v / 0.5; // 0 (Reihe A) -> 1 (Reihe H/I)
+          // Links oben (Braun/Rot) geht nach unten links (Gelb)
+          const leftHue = 8 + t * 44;     // 8° -> 52°
+          // Rechts oben (Violett/Indigo) geht nach unten rechts (Blau)
+          const rightHue = 285 - t * 65;  // 285° -> 220°
+          // Interpolation über Rot -> Magenta -> Violett (kürzester Weg über 360°)
+          const hStart = leftHue;
+          const hEnd = rightHue - 360;
+          hue = (hStart + (hEnd - hStart) * u + 360) % 360;
+
+          // Helligkeit: Reihe A ist dunkel (~24%), Richtung Mitte deutlich heller (~86%)
+          light = 24 + Math.pow(t, 1.15) * 62;
+          // In der oberen Mitte leicht entsättigen für die typischen Pastell-/Rosa-/Beige-Reihen
+          const midFade = Math.sin(u * Math.PI);
+          sat = 78 + (1 - t) * 12 - Math.pow(t, 1.8) * midFade * 22;
+        } else {
+          const t = (v - 0.5) / 0.5; // 0 (Reihe I) -> 1 (Reihe P)
+          // Links (Gelb -> Gelbgrün/Limette), Rechts (Blau -> Cyan/Türkis)
+          const leftHue = 52 + t * 43;    // 52° -> 95°
+          const rightHue = 220 - t * 22;  // 220° -> 198°
+          hue = leftHue + (rightHue - leftHue) * u;
+
+          // Helligkeit: Von der hellen Mitte (~86%) runter zu kräftigem Mittelton (~42%)
+          light = 86 - Math.pow(t, 0.9) * 44;
+          const midFade = Math.sin(u * Math.PI);
+          sat = 72 + t * 18 - Math.pow(1 - t, 1.8) * midFade * 26;
+        }
+
+        return `hsl(${hue.toFixed(1)}, ${Math.max(20, Math.min(98, sat)).toFixed(1)}%, ${Math.max(18, Math.min(92, light)).toFixed(1)}%)`;
+      },
+
+      renderGrid() {
+        const grid = document.getElementById('col-grid');
+        if (!grid) return;
+        const tpl = `20px repeat(${this.cols}, minmax(0, 1fr)) 20px`;
+        let html = '';
+
+        // Kopfzeile 1..30
+        html += `<div class="grid gap-[2px]" style="grid-template-columns: ${tpl};"><div></div>`;
+        for (let c = 0; c < this.cols; c++) {
+          html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 text-center leading-4">${c + 1}</div>`;
+        }
+        html += `<div></div></div>`;
+
+        for (let r = 0; r < this.rows; r++) {
+          html += `<div class="grid gap-[2px]" style="grid-template-columns: ${tpl};">`;
+          html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 flex items-center justify-center font-bold">${this.rowLabels[r]}</div>`;
+          for (let c = 0; c < this.cols; c++) {
+            const bg = this.cellColor(r, c);
+            const isSecret = this.secret && this.secret.r === r && this.secret.c === c;
+            const isGuess = this.guess && this.guess.r === r && this.guess.c === c;
+            const inFrame = this.phase === 'reveal' && this.secret && Math.abs(this.secret.r - r) <= 1 && Math.abs(this.secret.c - c) <= 1;
+
+            let ring = '';
+            let marker = '';
+            if (this.phase === 'pick' && isSecret) {
+              ring = 'ring-2 ring-white z-10 scale-110';
+              marker = '●';
+            } else if (this.phase === 'guess' && isGuess) {
+              ring = 'ring-2 ring-white z-10 scale-110';
+              marker = '▲';
+            } else if (this.phase === 'reveal') {
+              if (isSecret) {
+                ring = 'ring-2 ring-white z-20 scale-110';
+                marker = '×';
+              } else if (isGuess) {
+                ring = 'ring-2 ring-black z-20 scale-110';
+                marker = '▲';
+              } else if (inFrame) {
+                ring = 'ring-1 ring-white/85 z-10';
+              }
+            }
+
+            html += `<button type="button" onclick="ColorGame.selectCell(${r}, ${c})"
+              class="aspect-square rounded-[2px] flex items-center justify-center text-[9px] font-bold text-white drop-shadow transition-transform ${ring}"
+              style="background:${bg}">${marker}</button>`;
+          }
+          html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 flex items-center justify-center font-bold">${this.rowLabels[r]}</div>`;
+          html += `</div>`;
+        }
+
+        // Fußzeile 1..30
+        html += `<div class="grid gap-[2px]" style="grid-template-columns: ${tpl};"><div></div>`;
+        for (let c = 0; c < this.cols; c++) {
+          html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 text-center leading-4">${c + 1}</div>`;
+        }
+        html += `<div></div></div>`;
+
+        grid.innerHTML = html;
+      },
+
+      selectCell(r, c) {
+        if (this.phase === 'reveal') return;
+        if (this.mode === 'cards' && this.phase === 'pick') return;
+        const coord = `${this.rowLabels[r]}${c + 1}`;
+        const hex = this.cellColor(r, c);
+        if (this.phase === 'pick') {
+          this.secret = { r, c, coord, hex };
+        } else {
+          this.guess = { r, c, coord, hex };
+        }
+        document.getElementById('col-swatch-a').style.background = hex;
+        document.getElementById('col-hex-a').textContent = `Feld ${coord}`;
+        this.renderGrid();
+      },
+
+      randomSecret() {
+        if (this.phase !== 'pick') this.reset();
+        const r = Math.floor(Math.random() * this.rows);
+        const c = Math.floor(Math.random() * this.cols);
+        this.selectCell(r, c);
+      },
+
+      primaryAction() {
+        if (this.phase === 'pick') {
+          if (!this.secret) { App.toast('Tippe zuerst auf ein Farbfeld!'); return; }
+          this.phase = 'guess';
+          this.cardCovered = true;
+          document.getElementById('col-status').textContent = 'Schritt 2: Gib einen Hinweis & tippe auf deine Vermutung!';
+          document.getElementById('col-label-a').textContent = 'Dein Tipp';
+          document.getElementById('col-hex-a').textContent = 'Tippe auf ein Feld';
+          document.getElementById('col-swatch-a').style.background = '#F4EFE6';
+          document.getElementById('col-action-btn').textContent = 'Auflösen!';
+          document.getElementById('col-random-btn').classList.add('hidden');
+          this.renderCardPanel();
+          this.renderGrid();
+        } else if (this.phase === 'guess') {
+          if (!this.guess) { App.toast('Tippe zuerst auf deinen Tipp!'); return; }
+          this.phase = 'reveal';
+          const dr = Math.abs(this.secret.r - this.guess.r);
+          const dc = Math.abs(this.secret.c - this.guess.c);
+          let label = '0 Pkt (daneben)';
+          if (dr === 0 && dc === 0) label = '3 Pkt · Exakt!';
+          else if (dr <= 1 && dc <= 1) label = '2 Pkt · Im 3×3 Rahmen!';
+          else if (dr <= 2 && dc <= 2) label = '1 Pkt · Direkt daneben';
+
+          document.getElementById('col-score-pct').textContent = label;
+          document.getElementById('col-swatch-b').style.background = this.secret.hex;
+          document.getElementById('col-result-box').classList.remove('hidden');
+          document.getElementById('col-reset-btn').classList.remove('hidden');
+          document.getElementById('col-action-btn').classList.add('hidden');
+          document.getElementById('col-status').textContent = `Ziel war ${this.secret.coord} · Tipp war ${this.guess.coord}`;
+          this.renderGrid();
+        }
+      },
+
+      reset() {
+        this.phase = 'pick';
+        this.secret = null;
+        this.guess = null;
+        this.cardCovered = false;
+        document.getElementById('col-status').textContent = this.mode === 'cards'
+          ? 'Schritt 1: Wähle eine der 4 Kartenfarben (du kannst die Karte danach abdecken).'
+          : 'Schritt 1: Wähle eine geheime Farbe.';
+        document.getElementById('col-label-a').textContent = 'Deine Auswahl';
+        document.getElementById('col-hex-a').textContent = 'Tippe auf ein Feld';
+        document.getElementById('col-swatch-a').style.background = '#F4EFE6';
+        document.getElementById('col-action-btn').textContent = 'Geheim speichern →';
+        document.getElementById('col-action-btn').classList.remove('hidden');
+        document.getElementById('col-random-btn').classList.toggle('hidden', this.mode === 'cards');
+        document.getElementById('col-result-box').classList.add('hidden');
+        document.getElementById('col-reset-btn').classList.add('hidden');
+        if (this.mode === 'cards' && this.cardOptions.length === 0) {
+          this.drawFourCard();
+        } else {
+          this.renderCardPanel();
+        }
+        this.renderGrid();
+      }
+    };
+
+    /**
+     * 8. SPIEL 5: TIMER & IMPULS
+     */
+    const TimerGame = {
+      duration: 5,
+      remaining: 5,
+      interval: null,
+      mode: 'nenn3',
+      prompts: {
+        nenn3: [
+          'Nenne 3 Dinge, die man im Kühlschrank findet',
+          'Nenne 3 rote Früchte',
+          'Nenne 3 Ausreden fürs Zuspätkommen',
+          'Nenne 3 Länder in Asien',
+          'Nenne 3 Dinge, die man am Strand vergisst',
+          'Nenne 3 Dinge, die richtig teuer sind',
+          'Nenne 3 Serien, die fast jeder kennt'
+        ],
+        wer: [
+          'Wer würde eher im Urlaub den Pass vergessen?',
+          'Wer würde eher bei einem Horrorfilm wegschauen?',
+          'Wer würde eher nachts noch Essen bestellen?',
+          'Wer würde eher in einer Zombie-Apokalypse überleben?',
+          'Wer braucht morgens länger im Bad?'
+        ],
+        buchstabe: 'ABCDEFGHIJKLMNOPRSTUWZ'.split('')
+      },
+
+      init() {
+        this.updateDisplay();
+      },
+
+      setDuration(sec) {
+        this.stop();
+        this.duration = sec;
+        this.remaining = sec;
+        this.updateDisplay();
+      },
+
+      updateDisplay() {
+        document.getElementById('tg-display').textContent = Math.max(0, this.remaining).toFixed(1);
+      },
+
+      stop() {
+        clearInterval(this.interval);
+        this.interval = null;
+        document.getElementById('tg-btn').textContent = 'Starten';
+      },
+
+      toggle() {
+        if (this.interval) {
+          this.stop();
+          return;
+        }
+        if (this.remaining <= 0) this.remaining = this.duration;
+        document.getElementById('tg-btn').textContent = 'Stopp';
+        const start = Date.now();
+        const startVal = this.remaining;
+        this.interval = setInterval(() => {
+          const elapsed = (Date.now() - start) / 1000;
+          this.remaining = startVal - elapsed;
+          this.updateDisplay();
+          if (this.remaining <= 0) {
+            this.stop();
+            this.remaining = 0;
+            this.updateDisplay();
+            App.toast('⏰ Zeit abgelaufen!');
+          }
+        }, 50);
+      },
+
+      setMode(m) {
+        this.mode = m;
+        ['nenn3', 'wer', 'buchstabe'].forEach(id => {
+          const btn = document.getElementById('tg-m-' + id);
+          if (id === m) btn.className = 'px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold';
+          else btn.className = 'px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
+        });
+        this.nextPrompt();
+      },
+
+      nextPrompt() {
+        const list = this.prompts[this.mode];
+        const pick = list[Math.floor(Math.random() * list.length)];
+        document.getElementById('tg-prompt').textContent = this.mode === 'buchstabe' ? `Buchstabe: ${pick}` : pick;
+      }
+    };
+
+    // Starten sobald alles geladen ist
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
