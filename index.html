@@ -556,6 +556,9 @@
           <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
             Decks & Fotos
           </button>
+          <button onclick="DeckShare.openReceiveModal()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
+            Empfangen
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -706,6 +709,7 @@
           <div class="flex items-center gap-2 flex-1 min-w-[200px]">
             <select id="wi-mgr-deck-select" onchange="WhoAmI.switchDeckFromManager(this.value)" class="flex-1 sm:flex-initial sm:w-44 px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
             <button onclick="WhoAmI.createDeckPrompt()" class="btn-press px-3 py-2 rounded-xl bg-ink text-paper text-xs font-bold">+ Neu</button>
+            <button onclick="DeckShare.shareCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-sage text-paper text-xs font-bold">Teilen</button>
             <button onclick="WhoAmI.deleteCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-terracotta/40 text-terracotta text-xs font-bold">Löschen</button>
           </div>
           <button onclick="WhoAmI.closeDeckManager()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
@@ -822,28 +826,48 @@
   </div>
 
   <!-- =========================================================
-       MODAL: IMPORT DIFF & BESTÄTIGUNG
+       MODAL: DECK TEILEN (6-STELLIGER EINMAL-CODE)
   ========================================================== -->
-  <div id="modal-import-confirm" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-wi-share" class="hidden fixed inset-0 z-[100] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
       <div class="p-5 border-b border-line flex items-center justify-between">
-        <div>
-          <h3 class="font-serif text-2xl font-bold">Import bestätigen</h3>
-          <p id="import-confirm-subtitle" class="text-xs text-muted">Änderungen im Vergleich zum aktuellen Stand</p>
-        </div>
-        <button onclick="Backup.cancelPendingImport()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+        <h3 class="font-serif text-xl font-bold">Deck teilen</h3>
+        <button onclick="DeckShare.closeShareModal()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
       </div>
+      <div class="p-5 space-y-4 text-center">
+        <p id="wi-share-subtitle" class="text-sm text-muted"></p>
+        <div id="wi-share-code" class="bg-paper border-2 border-line rounded-2xl py-5 font-mono text-2xl font-bold tracking-wider"></div>
+        <p class="text-xs text-muted">Ende-zu-Ende verschlüsselt · 10 Min gültig · wird nach dem Abholen sofort gelöscht.</p>
+        <div class="flex items-center gap-2 pt-1">
+          <button onclick="DeckShare.copyCode()" class="btn-press flex-1 py-2.5 rounded-xl bg-ink text-paper text-sm font-bold">
+            Code kopieren
+          </button>
+          <button onclick="DeckShare.closeShareModal()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+            Fertig
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
+  <!-- =========================================================
+       MODAL: DECK EMPFANGEN
+  ========================================================== -->
+  <div id="modal-wi-receive" class="hidden fixed inset-0 z-[100] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold">Deck empfangen</h3>
+        <button onclick="DeckShare.closeReceiveModal()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
       <div class="p-5 space-y-4">
-        <div id="import-diff-summary" class="text-sm font-semibold text-ink"></div>
-        <div id="import-diff-list" class="hidden bg-paper border border-line rounded-2xl p-3 font-mono text-xs space-y-1.5 max-h-[60vh] overflow-y-auto"></div>
-
-        <div class="flex items-center gap-2 pt-2">
-          <button onclick="Backup.cancelPendingImport()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+        <p class="text-sm text-muted">Gib den 6-stelligen Einmal-Code ein, den dir dein Mitspieler zeigt.</p>
+        <input id="wi-receive-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" onkeydown="if(event.key==='Enter') DeckShare.receiveDeck()" class="w-full px-4 py-3 rounded-2xl bg-paper border-2 border-line text-center font-mono text-2xl font-bold tracking-wider focus:outline-none focus:border-ink" />
+        <div class="flex items-center gap-2">
+          <button onclick="DeckShare.closeReceiveModal()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
             Abbrechen
           </button>
-          <button onclick="Backup.confirmPendingImport()" class="btn-press flex-1 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold">
-            Ja, importieren
+          <button id="wi-receive-submit-btn" onclick="DeckShare.receiveDeck()" class="btn-press flex-1 py-2.5 rounded-xl bg-sage text-paper text-sm font-bold">
+            Abholen
           </button>
         </div>
       </div>
@@ -2428,7 +2452,7 @@
         const cards = this.getActiveCards();
         if (!deck || cards.length === 0) {
           board.innerHTML = `<div class="col-span-full bg-card border-2 border-dashed border-line rounded-2xl p-10 text-center text-muted">
-            Noch keine Fotos in diesem Deck. Tippe oben auf <b>„Decks & Fotos“</b>, um Fotos hinzuzufügen.
+            Noch keine Fotos in diesem Deck. Tippe oben auf <b>„Decks & Fotos“</b>, um Fotos hinzuzuzufügen.
           </div>`;
           return;
         }
@@ -2451,6 +2475,206 @@
         }).join('');
 
         board.innerHTML = html;
+      }
+    };
+
+    /**
+     * 5b. DECK SHARE (Ende-zu-Ende-verschlüsseltes Teilen über /api/share)
+     * - Der 6-stellige Code verlässt niemals den Browser (nur ein SHA-256-Hash als ID).
+     * - Verschlüsselung: PBKDF2 (100k Iterationen, SHA-256) + AES-GCM 256-bit.
+     */
+    const DeckShare = {
+      lastCode: '',
+
+      bytesToBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(bin);
+      },
+
+      base64ToBytes(b64) {
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      },
+
+      async hashId(code) {
+        const enc = new TextEncoder().encode(`tischrunde-share-id:${code}`);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      },
+
+      async deriveKey(code, salt) {
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(code),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      },
+
+      generateCode() {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return String(100000 + (arr[0] % 900000));
+      },
+
+      async shareCurrentDeck() {
+        const deck = WhoAmI.getCurrentDeck();
+        if (!deck || !deck.cards || deck.cards.length === 0) {
+          App.toast('Keine Karten zum Teilen in diesem Deck.');
+          return;
+        }
+        if (!window.crypto || !crypto.subtle) {
+          App.toast('Verschlüsselung nur über HTTPS verfügbar.');
+          return;
+        }
+
+        try {
+          App.toast('Verschlüssele & lade hoch…');
+          const code = this.generateCode();
+          const id = await this.hashId(code);
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await this.deriveKey(code, salt);
+
+          // Nur die zugeschnittenen Vorschaubilder senden (kompakt & schnell)
+          const cleanDeck = {
+            name: deck.name,
+            cards: deck.cards.map(c => ({
+              id: c.id,
+              groupId: c.groupId || c.id,
+              name: c.name || '',
+              img: c.img,
+              cropNorm: c.cropNorm || null
+            }))
+          };
+
+          const plaintext = new TextEncoder().encode(JSON.stringify(cleanDeck));
+          const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
+
+          const payload = JSON.stringify({
+            v: 1,
+            s: this.bytesToBase64(salt),
+            iv: this.bytesToBase64(iv),
+            ct: this.bytesToBase64(ciphertext)
+          });
+
+          const res = await fetch('/api/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id, payload })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${res.status}`);
+          }
+
+          this.lastCode = code;
+          document.getElementById('wi-share-subtitle').textContent = `Deck „${deck.name}“ (${deck.cards.length} Karten) liegt verschlüsselt bereit:`;
+          document.getElementById('wi-share-code').textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
+          document.getElementById('modal-wi-share').classList.remove('hidden');
+        } catch (err) {
+          console.error('Share-Fehler:', err);
+          App.toast('Teilen fehlgeschlagen (/api/share erreichbar?)');
+        }
+      },
+
+      copyCode() {
+        if (!this.lastCode) return;
+        const ta = document.createElement('textarea');
+        ta.value = this.lastCode;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          App.toast('Code kopiert!');
+        } catch (e) {
+          App.toast('Bitte Code manuell abschreiben');
+        }
+        ta.remove();
+      },
+
+      closeShareModal() {
+        document.getElementById('modal-wi-share').classList.add('hidden');
+      },
+
+      openReceiveModal() {
+        const inp = document.getElementById('wi-receive-code');
+        if (inp) inp.value = '';
+        document.getElementById('modal-wi-receive').classList.remove('hidden');
+        setTimeout(() => inp?.focus(), 50);
+      },
+
+      closeReceiveModal() {
+        document.getElementById('modal-wi-receive').classList.add('hidden');
+      },
+
+      async receiveDeck() {
+        const inp = document.getElementById('wi-receive-code');
+        const btn = document.getElementById('wi-receive-submit-btn');
+        const code = (inp?.value || '').replace(/\D/g, '').trim();
+        if (code.length !== 6) {
+          App.toast('Bitte genau 6 Ziffern eingeben.');
+          return;
+        }
+        if (!window.crypto || !crypto.subtle) {
+          App.toast('Verschlüsselung nur über HTTPS verfügbar.');
+          return;
+        }
+
+        try {
+          if (btn) btn.textContent = 'Lädt…';
+          const id = await this.hashId(code);
+          const res = await fetch(`/api/share?id=${encodeURIComponent(id)}`);
+          if (res.status === 404) {
+            App.toast('Code ungültig oder abgelaufen.');
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const { payload } = await res.json();
+          const parsed = JSON.parse(payload);
+          const salt = this.base64ToBytes(parsed.s);
+          const iv = this.base64ToBytes(parsed.iv);
+          const ct = this.base64ToBytes(parsed.ct);
+
+          const key = await this.deriveKey(code, salt);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+          const sharedDeck = JSON.parse(new TextDecoder().decode(plainBuf));
+
+          const newDeck = {
+            id: 'deck-shared-' + Date.now(),
+            name: sharedDeck.name || 'Geteiltes Deck',
+            cards: Array.isArray(sharedDeck.cards) ? sharedDeck.cards : []
+          };
+          await DB.saveDeck(newDeck);
+          WhoAmI.currentDeckId = newDeck.id;
+          WhoAmI.downSet.clear();
+          WhoAmI.clearOpponent();
+          await WhoAmI.loadDecks();
+
+          this.closeReceiveModal();
+          App.toast(`Deck „${newDeck.name}“ (${newDeck.cards.length} Karten) empfangen!`);
+        } catch (err) {
+          console.error('Receive-Fehler:', err);
+          App.toast('Fehler beim Abholen oder Entschlüsseln.');
+        } finally {
+          if (btn) btn.textContent = 'Abholen';
+        }
       }
     };
 
