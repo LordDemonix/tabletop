@@ -707,6 +707,61 @@
       background-color: #3A362F;
     }
 
+    /* Kompaktes Hochformat-Layout für Wer-bin-ich Top-Bar */
+    .wi-top-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      grid-template-areas:
+        "deck deck"
+        "sync opp"
+        "actions actions";
+      gap: 0.625rem 0.75rem;
+      align-items: center;
+    }
+    .wi-area-deck { grid-area: deck; min-width: 0; }
+    .wi-area-sync { grid-area: sync; min-width: 0; }
+    .wi-area-opp { grid-area: opp; width: 92px; justify-self: end; }
+    .wi-area-actions { grid-area: actions; min-width: 0; }
+    @media (min-width: 640px) {
+      .wi-top-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "deck opp"
+          "sync opp"
+          "actions opp";
+        gap: 0.75rem 1.25rem;
+      }
+      .wi-area-opp { width: auto; }
+    }
+
+    /* Dynamisches Kachel-Raster für Wer-bin-ich im Mobile-Hochformat */
+    #wi-board {
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 0.5rem;
+    }
+    @media (min-width: 480px) {
+      #wi-board {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 0.625rem;
+      }
+    }
+    @media (min-width: 640px), (orientation: landscape) and (min-width: 560px) {
+      #wi-board {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
+    @media (min-width: 768px) {
+      #wi-board {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      #wi-board {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
     /* Touch-friendly Range Slider */
     input[type="range"].dial-slider {
       -webkit-appearance: none;
@@ -1021,53 +1076,55 @@
 
     <!-- SPIEL 2: WER BIN ICH? -->
     <section id="view-whoami" class="hidden space-y-4">
-      <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile flex flex-wrap items-center justify-between gap-4">
-        <!-- Linke Spalte: Deck, Sync & Brett-Aktionen -->
-        <div class="flex-1 min-w-[200px] space-y-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
-            <button type="button" onclick="App.toggleGameHelp('whoami')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-paper border border-line text-base font-bold flex items-center justify-center shrink-0" aria-label="Spielregel für Wer bin ich anzeigen">?</button>
-          </div>
+      <div class="bg-card border-2 border-line rounded-3xl p-3 sm:p-4 shadow-tactile wi-top-card">
+        <!-- Zeile 1 (Mobile): Deck + ? -->
+        <div class="wi-area-deck flex items-center gap-2 min-w-0">
+          <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold truncate"></select>
+          <button type="button" onclick="App.toggleGameHelp('whoami')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-paper border border-line text-base font-bold flex items-center justify-center shrink-0" aria-label="Spielregel für Wer bin ich anzeigen">?</button>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="wi-seed-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Code" onblur="WhoAmI.applySync()" onkeydown="if(event.key==='Enter') WhoAmI.applySync()" class="w-24 px-3 py-2 rounded-xl bg-paper border border-line text-sm font-mono font-bold text-center" />
-            <button onclick="WhoAmI.newSyncCode()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold shadow-sm">
+        <!-- Zeile 2 (Mobile links): Sync-Code + Neuer Code + Kartenanzahl -->
+        <div class="wi-area-sync flex flex-col gap-2 min-w-0 sm:flex-row sm:flex-wrap sm:items-center">
+          <div class="flex items-center gap-1.5 min-w-0 w-full sm:w-auto">
+            <input id="wi-seed-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Code" onblur="WhoAmI.applySync()" onkeydown="if(event.key==='Enter') WhoAmI.applySync()" class="px-2 py-2 rounded-xl bg-paper border border-line text-sm font-mono font-bold text-center shrink-0" style="width: 72px;" />
+            <button onclick="WhoAmI.newSyncCode()" class="btn-press flex-1 sm:flex-initial min-w-0 px-2.5 py-2 rounded-xl bg-paper border border-line text-xs font-bold shadow-sm whitespace-nowrap truncate">
               Neuer Code
             </button>
-            <select id="wi-round-size" onchange="WhoAmI.applySync()" class="px-2.5 py-2 rounded-xl bg-paper border border-line text-xs font-semibold">
-              <option value="16" selected>16 Karten</option>
-              <option value="20">20 Karten</option>
-              <option value="24">24 Karten</option>
-              <option value="0">Alle</option>
-            </select>
           </div>
+          <select id="wi-round-size" onchange="WhoAmI.applySync()" class="w-full sm:w-auto px-2.5 py-2 rounded-xl bg-paper border border-line text-xs font-semibold">
+            <option value="16" selected>16 Karten</option>
+            <option value="20">20 Karten</option>
+            <option value="24">24 Karten</option>
+            <option value="0">Alle</option>
+          </select>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-line/70">
-            <button onclick="WhoAmI.resetBoard()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
-              Alle hochklappen
+        <!-- Rechts: Gegner-Vorschau (kompakter im Hochformat) -->
+        <div class="wi-area-opp flex flex-col items-center justify-center gap-1.5 shrink-0">
+          <div id="wi-opponent-slot" class="aspect-square rounded-2xl bg-card border-2 border-dashed border-line flex items-center justify-center overflow-hidden shadow-sm" style="width: 76px;">
+            <span class="text-[9px] font-bold text-muted uppercase tracking-wider text-center px-1 leading-tight">Kein Gegner</span>
+          </div>
+          <div class="flex items-center gap-1 flex-wrap justify-center">
+            <button id="wi-opponent-random-btn" onclick="WhoAmI.pickRandomOpponent()" class="hidden btn-press px-2 py-1.5 rounded-xl bg-terracotta text-paper text-[11px] font-bold shadow-sm whitespace-nowrap">
+              Zufällig
             </button>
-            <button id="wi-board-select-btn" onclick="WhoAmI.toggleBoardSelectMode()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold">
-              Auswählen
-            </button>
-            <button id="wi-board-delete-btn" onclick="WhoAmI.openBoardDeleteConfirm()" class="hidden btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-sm font-bold">
-              Löschen (<span id="wi-board-selected-count">0</span>)
+            <button id="wi-opponent-btn" onclick="WhoAmI.togglePickOpponentMode()" class="btn-press px-2.5 py-1.5 rounded-xl bg-paper border border-line text-[11px] font-bold shadow-sm whitespace-nowrap">
+              Gegner wählen
             </button>
           </div>
         </div>
 
-        <!-- Rechte Spalte: Gegner-Vorschau -->
-        <div class="flex flex-col items-center gap-2">
-          <div id="wi-opponent-slot" class="w-24 aspect-square rounded-2xl bg-card border-2 border-dashed border-line flex items-center justify-center overflow-hidden shadow-sm">
-            <span class="text-[10px] font-bold text-muted uppercase tracking-wider text-center px-1">Kein Gegner</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="wi-opponent-random-btn" onclick="WhoAmI.pickRandomOpponent()" class="hidden btn-press px-2.5 py-1.5 rounded-xl bg-terracotta text-paper text-xs font-bold shadow-sm whitespace-nowrap">
-              Zufällig
-            </button>
-            <button id="wi-opponent-btn" onclick="WhoAmI.togglePickOpponentMode()" class="btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold shadow-sm whitespace-nowrap">
-              Gegner wählen
-            </button>
-          </div>
+        <!-- Zeile 3: Brett-Aktionen in einer sauberen Reihe -->
+        <div class="wi-area-actions flex flex-wrap items-center gap-2 pt-2 border-t border-line/70">
+          <button onclick="WhoAmI.resetBoard()" class="btn-press flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-paper border border-line text-xs sm:text-sm font-semibold whitespace-nowrap">
+            Alle hochklappen
+          </button>
+          <button id="wi-board-select-btn" onclick="WhoAmI.toggleBoardSelectMode()" class="btn-press flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-paper border border-line text-xs sm:text-sm font-semibold whitespace-nowrap">
+            Auswählen
+          </button>
+          <button id="wi-board-delete-btn" onclick="WhoAmI.openBoardDeleteConfirm()" class="hidden btn-press w-full sm:w-auto px-3 py-2 rounded-xl bg-terracotta text-paper text-xs sm:text-sm font-bold whitespace-nowrap">
+            Löschen (<span id="wi-board-selected-count">0</span>)
+          </button>
         </div>
       </div>
 
@@ -1556,6 +1613,30 @@
   </div>
 
   <!-- =========================================================
+       MODAL: IMPORT / EMPFANGEN BESTÄTIGEN (MIT DIFF)
+  ========================================================== -->
+  <div id="modal-import-confirm" class="hidden fixed inset-0 z-[100] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <h3 id="import-confirm-title" class="font-serif text-xl font-bold">Wirklich importieren?</h3>
+        <button onclick="App.cancelPendingImport()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="import-confirm-subtitle" class="text-sm text-muted">Folgende Änderungen werden übernommen:</p>
+        <div id="import-confirm-diff" class="space-y-2 max-h-[50vh] overflow-y-auto"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <button onclick="App.cancelPendingImport()" class="btn-press flex-1 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+            Abbrechen
+          </button>
+          <button onclick="App.confirmPendingImport()" class="btn-press flex-1 py-2.5 rounded-xl bg-sage text-paper text-sm font-bold">
+            Wirklich importieren
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
        TOAST (Kein alert() / confirm())
   ========================================================== -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-ink text-paper px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold toast-anim max-w-[90vw] text-center"></div>
@@ -1834,7 +1915,63 @@
 
       cancelPendingImport() {
         this.pendingData = null;
+        this.pendingSource = 'import';
         document.getElementById('modal-import-confirm')?.classList.add('hidden');
+      },
+
+      async openImportConfirm(data, source = 'import') {
+        this.pendingData = data;
+        this.pendingSource = source;
+        const existingDecks = await DB.getAllDecks();
+        const byName = new Map(existingDecks.map(d => [String(d.name || '').trim().toLowerCase(), d]));
+
+        const titleEl = document.getElementById('import-confirm-title');
+        const subEl = document.getElementById('import-confirm-subtitle');
+        const diffEl = document.getElementById('import-confirm-diff');
+
+        if (titleEl) titleEl.textContent = source === 'receive' ? 'Empfangenes Set importieren?' : 'Wirklich importieren?';
+        if (subEl) {
+          subEl.textContent = source === 'receive'
+            ? 'Sets mit demselben Namen werden überschrieben statt doppelt angelegt:'
+            : 'Folgende Änderungen werden übernommen (gleicher Name wird überschrieben):';
+        }
+
+        const rows = (data.decks || []).map(d => {
+          const name = String(d.name || 'Unbenanntes Deck').trim();
+          const key = name.toLowerCase();
+          const incomingCount = Array.isArray(d.cards) ? d.cards.length : 0;
+          const existing = byName.get(key);
+          if (existing) {
+            const oldCount = Array.isArray(existing.cards) ? existing.cards.length : 0;
+            const delta = incomingCount - oldCount;
+            const deltaStr = delta === 0 ? '±0' : (delta > 0 ? `+${delta}` : `${delta}`);
+            return `
+              <div class="bg-paper border border-terracotta/40 rounded-2xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${name}</div>
+                  <div class="text-xs text-muted">Überschreibt bestehendes Deck (${oldCount} → ${incomingCount} Karten, ${deltaStr})</div>
+                </div>
+                <span class="px-2 py-1 rounded-lg bg-terracotta text-white text-[10px] font-bold shrink-0">ÜBERSCHREIBEN</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="bg-paper border border-line rounded-2xl p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="font-bold text-sm truncate">${name}</div>
+                <div class="text-xs text-muted">Neues Deck (${incomingCount} Karten)</div>
+              </div>
+              <span class="px-2 py-1 rounded-lg bg-sage text-white text-[10px] font-bold shrink-0">NEU</span>
+            </div>
+          `;
+        });
+
+        if (diffEl) {
+          diffEl.innerHTML = rows.length
+            ? rows.join('')
+            : `<p class="text-xs text-muted text-center py-3">Keine Decks enthalten.</p>`;
+        }
+        document.getElementById('modal-import-confirm')?.classList.remove('hidden');
       },
 
       async confirmPendingImport() {
@@ -1842,16 +1979,22 @@
         if (!data) return;
         try {
           const existingDecks = await DB.getAllDecks();
-          const incomingIds = new Set(data.decks.map(d => d.id));
-          for (const ex of existingDecks) {
-            if (!incomingIds.has(ex.id)) {
-              await DB.deleteDeck(ex.id);
-            }
-          }
+          const byName = new Map(existingDecks.map(d => [String(d.name || '').trim().toLowerCase(), d]));
+          let lastSavedId = null;
+
           for (const deck of data.decks) {
-            if (deck.id && deck.name && Array.isArray(deck.cards)) {
-              await DB.saveDeck(deck);
-            }
+            if (!deck || !deck.name || !Array.isArray(deck.cards)) continue;
+            const cleanName = String(deck.name).trim();
+            const key = cleanName.toLowerCase();
+            const existing = byName.get(key);
+            const finalDeck = {
+              id: existing ? existing.id : (deck.id || `deck-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+              name: cleanName,
+              cards: deck.cards
+            };
+            await DB.saveDeck(finalDeck);
+            byName.set(key, finalDeck);
+            lastSavedId = finalDeck.id;
           }
           if (Array.isArray(data.customWavelengthPairs)) {
             Wavelength.customPairs = data.customWavelengthPairs;
@@ -1873,8 +2016,8 @@
           WhoAmI.downSet.clear();
           WhoAmI.clearOpponent();
           await WhoAmI.loadDecks();
-          if (data.decks[0]?.id) {
-            WhoAmI.currentDeckId = data.decks[0].id;
+          if (lastSavedId) {
+            WhoAmI.currentDeckId = lastSavedId;
             WhoAmI.renderSelect();
             WhoAmI.renderBoard();
           }
@@ -1884,8 +2027,9 @@
             WhoAmI.updateSelectUi();
             WhoAmI.renderManager();
           }
+          const src = this.pendingSource;
           this.cancelPendingImport();
-          App.toast(`${data.decks.length} Deck(s) importiert!`);
+          App.toast(`${data.decks.length} Deck(s) ${src === 'receive' ? 'empfangen & übernommen' : 'importiert'}!`);
           App.reactCat('happy');
         } catch (e) {
           console.error('Import-Fehler:', e);
@@ -1937,8 +2081,7 @@
             App.toast('Ungültige Backup-Datei');
             return;
           }
-          App.pendingData = data;
-          await App.confirmPendingImport();
+          await App.openImportConfirm(data, 'import');
         } catch (e) {
           console.error('Backup-Import-Fehler:', e);
           App.toast('Backup konnte nicht gelesen werden');
@@ -2284,7 +2427,6 @@
         this.clearOpponent();
         this.renderSelect();
         this.renderBoard();
-        App.reactCat('nav');
       },
 
       switchDeckFromManager(deckId) {
@@ -2444,7 +2586,6 @@
         } else {
           this.renderBoard();
         }
-        App.reactCat('nav');
       },
 
       toggleGroupSelection(groupId) {
@@ -3048,11 +3189,10 @@
       },
 
       newSyncCode() {
-        const code = String(Math.floor(1000 + Math.random() * 9000));
+        const code = String(Math.floor(100 + Math.random() * 900));
         document.getElementById('wi-seed-input').value = code;
         this.applySync();
         App.toast(`Sync-Code: ${code} (auf dem 2. Gerät eingeben)`);
-        App.reactCat('peek');
       },
 
       getActiveCards() {
@@ -3344,56 +3484,20 @@
           const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
           const sharedData = JSON.parse(new TextDecoder().decode(plainBuf));
 
-          if (sharedData && sharedData.type === 'multi' && Array.isArray(sharedData.decks)) {
-            let lastId = null;
-            let totalCards = 0;
-            for (let i = 0; i < sharedData.decks.length; i++) {
-              const d = sharedData.decks[i];
-              const newDeck = {
+          const incomingDecks = (sharedData && sharedData.type === 'multi' && Array.isArray(sharedData.decks))
+            ? sharedData.decks.map((d, i) => ({
                 id: `deck-shared-${Date.now()}-${i}`,
                 name: d.name || 'Geteiltes Deck',
                 cards: Array.isArray(d.cards) ? d.cards : []
-              };
-              await DB.saveDeck(newDeck);
-              lastId = newDeck.id;
-              totalCards += newDeck.cards.length;
-            }
-            if (lastId) WhoAmI.currentDeckId = lastId;
-            WhoAmI.downSet.clear();
-            WhoAmI.clearOpponent();
-            await WhoAmI.loadDecks();
-            if (!document.getElementById('modal-deck').classList.contains('hidden')) {
-              WhoAmI.selectMode = false;
-              WhoAmI.selectedGroupIds.clear();
-              WhoAmI.updateSelectUi();
-              WhoAmI.renderManager();
-            }
+              }))
+            : [{
+                id: 'deck-shared-' + Date.now(),
+                name: sharedData.name || 'Geteiltes Deck',
+                cards: Array.isArray(sharedData.cards) ? sharedData.cards : []
+              }];
 
-            this.closeReceiveModal();
-            App.toast(`${sharedData.decks.length} Deck(s) (${totalCards} Karten) empfangen!`);
-            App.reactCat('happy');
-          } else {
-            const newDeck = {
-              id: 'deck-shared-' + Date.now(),
-              name: sharedData.name || 'Geteiltes Deck',
-              cards: Array.isArray(sharedData.cards) ? sharedData.cards : []
-            };
-            await DB.saveDeck(newDeck);
-            WhoAmI.currentDeckId = newDeck.id;
-            WhoAmI.downSet.clear();
-            WhoAmI.clearOpponent();
-            await WhoAmI.loadDecks();
-            if (!document.getElementById('modal-deck').classList.contains('hidden')) {
-              WhoAmI.selectMode = false;
-              WhoAmI.selectedGroupIds.clear();
-              WhoAmI.updateSelectUi();
-              WhoAmI.renderManager();
-            }
-
-            this.closeReceiveModal();
-            App.toast(`Deck „${newDeck.name}“ (${newDeck.cards.length} Karten) empfangen!`);
-            App.reactCat('happy');
-          }
+          this.closeReceiveModal();
+          await App.openImportConfirm({ decks: incomingDecks }, 'receive');
         } catch (err) {
           console.error('Receive-Fehler:', err);
           App.toast('Fehler beim Abholen oder Entschlüsseln.');
