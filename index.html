@@ -2867,22 +2867,26 @@
         document.getElementById('wi-crop-next-btn').textContent = (this.cropIndex === this.cropQueue.length - 1) ? 'Speichern' : 'Nächstes';
 
         img.onload = () => {
-          const rect = img.getBoundingClientRect();
-          if (item.initialNormBoxes && item.initialNormBoxes.length > 0) {
-            this.cropBoxes = item.initialNormBoxes.map(nb => ({
-              x: nb.x * rect.width,
-              y: nb.y * rect.height,
-              size: nb.size * Math.min(rect.width, rect.height)
-            }));
-            this.activeBoxIdx = this.cropBoxes.length - 1;
-            this.addFaceMode = false;
-          } else {
-            this.cropBoxes = [];
-            this.activeBoxIdx = -1;
-            this.addFaceMode = true;
-          }
-          this.updateAddFaceBtn();
-          this.renderCropBoxes();
+          requestAnimationFrame(() => {
+            const rect = img.getBoundingClientRect();
+            const w = rect.width || img.clientWidth || img.naturalWidth || 1;
+            const h = rect.height || img.clientHeight || img.naturalHeight || 1;
+            if (item.initialNormBoxes && item.initialNormBoxes.length > 0) {
+              this.cropBoxes = item.initialNormBoxes.map(nb => ({
+                x: nb.x * w,
+                y: nb.y * h,
+                size: nb.size * Math.min(w, h)
+              }));
+              this.activeBoxIdx = this.cropBoxes.length - 1;
+              this.addFaceMode = false;
+            } else {
+              this.cropBoxes = [];
+              this.activeBoxIdx = -1;
+              this.addFaceMode = true;
+            }
+            this.updateAddFaceBtn();
+            this.renderCropBoxes();
+          });
         };
         img.src = item.src;
       },
@@ -3319,6 +3323,7 @@
               groupId: c.groupId || c.id,
               name: c.name || '',
               img: c.img,
+              originalImg: c.originalImg || c.img,
               cropNorm: c.cropNorm || null
             }))
           };
@@ -3380,6 +3385,7 @@
               groupId: c.groupId || c.id,
               name: c.name || '',
               img: c.img,
+              originalImg: c.originalImg || c.img,
               cropNorm: c.cropNorm || null
             }))
           }));
