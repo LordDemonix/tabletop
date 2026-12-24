@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
 
   <!-- Inline Web App Manifest (DSGVO-sauber, keine extra Datei nötig) -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tischrunde%22%2C%22short_name%22%3A%22Tischrunde%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4EFE6%22%2C%22theme_color%22%3A%22%23F4EFE6%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25234D3323%27%2F%253E%253Cpath%2520d%3D%27M36%2520122%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523F4EFE6%27%2F%253E%253Cpath%2520d%3D%27M90%2520122%2520L124%252072%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523C8553D%27%2F%253E%253Ccircle%2520cx%3D%2790%27%2520cy%3D%27122%27%2520r%3D%2711%27%2520fill%3D%27%2523D99B26%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tischrunde%22%2C%22short_name%22%3A%22Tischrunde%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4EFE6%22%2C%22theme_color%22%3A%22%23F4EFE6%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25234D3323%27%2F%253E%253Cpath%2520d%3D%27M36%2520122%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523F4EFE6%27%2F%253E%253Cpath%2520d%3D%27M90%2520122%2520L124%252072%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523C8553D%27%2F%253E%253Ccircle%2520cx%3D%2790%2520cy%3D%27122%2520r%3D%2711%27%2520fill%3D%27%2523D99B26%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
 
   <!-- Komplett eigenständiges, statisches CSS (0 externe Requests, 100% offline-fähig) -->
   <style>
@@ -232,7 +232,6 @@
     .bg-terracotta\/10 { background-color: rgba(200, 85, 61, 0.1); }
     .bg-sage { background-color: var(--sage); }
     .bg-cobalt { background-color: var(--cobalt); }
-    .bg-cobalt\/10 { background-color: rgba(50, 90, 140, 0.1); }
     .bg-white { background-color: #ffffff; }
     .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
 
@@ -498,14 +497,52 @@
     .toast-anim {
       animation: toastIn 0.22s ease-out forwards;
     }
+
     /* Dezente Outline-Tieranimationen (Header-Katze) */
     @keyframes catTailSwing {
       0%, 100% { transform: rotate(-7deg); }
       50% { transform: rotate(9deg); }
     }
+    @keyframes catTailWagFast {
+      0%, 100% { transform: rotate(-16deg); }
+      50% { transform: rotate(18deg); }
+    }
     @keyframes catBlink {
       0%, 91%, 100% { transform: scaleY(1); }
       94.5% { transform: scaleY(0.1); }
+    }
+    @keyframes catReactClick {
+      0% { transform: translateX(-50%) translateY(0) scale(1); }
+      35% { transform: translateX(-50%) translateY(-5px) scale(1.08) rotate(-3deg); }
+      70% { transform: translateX(-50%) translateY(1px) scale(0.98) rotate(2deg); }
+      100% { transform: translateX(-50%) translateY(0) scale(1); }
+    }
+    @keyframes catReactHappy {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      25% { transform: translateX(-50%) translateY(-7px) scale(1.1) rotate(-4deg); }
+      55% { transform: translateX(-50%) translateY(-2px) scale(1.04) rotate(4deg); }
+      80% { transform: translateX(-50%) translateY(-4px) scale(1.06) rotate(-2deg); }
+    }
+    @keyframes catReactPeek {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+      30% { transform: translateX(-50%) translateY(-3px) rotate(-9deg); }
+      65% { transform: translateX(-50%) translateY(-2px) rotate(8deg); }
+    }
+    @keyframes catReactStretch {
+      0%, 100% { transform: translateX(-50%) translateY(0) scaleY(1); }
+      40% { transform: translateX(-50%) translateY(2px) scaleY(0.92) scaleX(1.07); }
+      75% { transform: translateX(-50%) translateY(-5px) scaleY(1.06) scaleX(0.97); }
+    }
+    @keyframes catReactBoop {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      25% { transform: translateX(-50%) translateY(1px) scale(0.94, 1.05); }
+      55% { transform: translateX(-50%) translateY(-8px) scale(1.07, 0.96); }
+      80% { transform: translateX(-50%) translateY(0) scale(0.98, 1.02); }
+    }
+    @keyframes catEarTwitch {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-14deg); }
+      60% { transform: rotate(4deg); }
     }
     .header-cat-wrap {
       position: absolute;
@@ -514,8 +551,36 @@
       transform: translateX(-50%);
       width: 64px;
       height: 58px;
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
       z-index: 35;
+    }
+    .header-cat-wrap.is-react-click {
+      animation: catReactClick 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .header-cat-wrap.is-react-happy {
+      animation: catReactHappy 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .header-cat-wrap.is-react-peek {
+      animation: catReactPeek 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .header-cat-wrap.is-react-stretch {
+      animation: catReactStretch 0.82s ease-in-out;
+    }
+    .header-cat-wrap.is-react-boop {
+      animation: catReactBoop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .header-cat-wrap.is-react-happy .cat-tail-dangle,
+    .header-cat-wrap.is-react-boop .cat-tail-dangle {
+      animation: catTailWagFast 0.24s ease-in-out 3;
+    }
+    .header-cat-wrap.is-react-peek .cat-ear-left {
+      transform-origin: 27px 17px;
+      animation: catEarTwitch 0.45s ease-in-out;
+    }
+    .header-cat-wrap.is-react-click .cat-ear-right {
+      transform-origin: 41px 17px;
+      animation: catEarTwitch 0.4s ease-in-out;
     }
     .header-cat-fill {
       fill: var(--paper);
@@ -531,6 +596,15 @@
       transform-origin: 34px 19px;
       animation: catBlink 4.8s ease-in-out infinite;
     }
+    .cat-blush {
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .header-cat-wrap.is-react-happy .cat-blush,
+    .header-cat-wrap.is-react-boop .cat-blush {
+      opacity: 0.55;
+    }
+
     .bracket-slot-box {
       display: flex;
       align-items: center;
@@ -597,16 +671,17 @@
        TOP BAR / NAVIGATION
   ========================================================== -->
   <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-line safe-px">
-    <div class="max-w-5xl mx-auto h-14 flex items-center justify-between gap-3 relative">
-      <div class="flex items-center gap-3">
-        <button id="btn-home" onclick="App.goHome()" class="hidden btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold flex items-center gap-1.5 shadow-sm">
+    <div class="max-w-5xl mx-auto h-14 flex items-center justify-between gap-2 relative">
+      <!-- Linke Seite: gleichmäßig gewichtet für ausgewogene Mitte auf Mobile -->
+      <div class="flex-1 min-w-0 flex items-center justify-start gap-2">
+        <button id="btn-home" onclick="App.goHome()" class="hidden btn-press px-2.5 sm:px-3 py-1.5 rounded-xl bg-card border border-line text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm shrink-0">
           <span>←</span>
           <span>Zurück</span>
         </button>
       </div>
 
       <!-- Sitzende Outline-Katze auf der unteren Header-Kante (Pfoten & Schwanz hängen über den Rand) -->
-      <div id="header-cat" class="header-cat-wrap text-muted" aria-hidden="true">
+      <div id="header-cat" onclick="App.reactCat('click')" class="header-cat-wrap text-muted shrink-0" title="Miau!" aria-hidden="true">
         <svg viewBox="0 0 76 68" width="64" height="58" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" overflow="visible">
           <!-- Hängender, leicht pendelnder Schwanz -->
           <g class="cat-tail-dangle">
@@ -616,13 +691,22 @@
           <path class="header-cat-fill" d="M21 41 C19 31 24 23 34 23 C44 23 49 31 48 41 Z" />
           <!-- Kopf & spitze Ohren -->
           <path class="header-cat-fill" d="M23 21 L22 9 L30 14.5 C32.5 13.7 35.5 13.7 38 14.5 L46 9 L45 21 C45 26 40 29.5 34 29.5 C28 29.5 23 26 23 21 Z" />
-          <!-- Innenohren -->
-          <path d="M24.8 17.5 L24.5 12.6 L28.4 15.2" stroke-width="1.3" opacity="0.6" />
-          <path d="M43.2 17.5 L43.5 12.6 L39.6 15.2" stroke-width="1.3" opacity="0.6" />
+          <!-- Innenohren + Ohrzucken -->
+          <g class="cat-ear-left">
+            <path d="M24.8 17.5 L24.5 12.6 L28.4 15.2" stroke-width="1.3" opacity="0.6" />
+          </g>
+          <g class="cat-ear-right">
+            <path d="M43.2 17.5 L43.5 12.6 L39.6 15.2" stroke-width="1.3" opacity="0.6" />
+          </g>
           <!-- Blinzelnde Augen -->
           <g class="cat-eyes-blink">
             <circle cx="29.5" cy="19.5" r="1.4" fill="currentColor" stroke="none" />
             <circle cx="38.5" cy="19.5" r="1.4" fill="currentColor" stroke="none" />
+          </g>
+          <!-- Dezente Wangenröte bei Freude / Boop -->
+          <g class="cat-blush" stroke="none" fill="#C8553D">
+            <ellipse cx="26.5" cy="22.4" rx="2.1" ry="1.2" />
+            <ellipse cx="41.5" cy="22.4" rx="2.1" ry="1.2" />
           </g>
           <!-- Nase & Schnäuzchen -->
           <path d="M33 22 L34 23 L35 22" stroke-width="1.5" />
@@ -639,8 +723,9 @@
         </svg>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btn-theme" onclick="App.toggleTheme()" class="btn-press theme-toggle-btn bg-card border border-line shadow-sm" title="Theme wechseln" aria-label="Theme wechseln">
+      <!-- Rechte Seite: gleichmäßig gewichtet & auf Mobile etwas kompakter -->
+      <div class="flex-1 min-w-0 flex items-center justify-end gap-1.5 sm:gap-2">
+        <button id="btn-theme" onclick="App.toggleTheme()" class="btn-press theme-toggle-btn bg-card border border-line shadow-sm shrink-0" title="Theme wechseln" aria-label="Theme wechseln">
           <span class="theme-icon-wrap" aria-hidden="true">
             <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4.5" />
@@ -651,15 +736,9 @@
             </svg>
           </span>
         </button>
-        <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Decks & Fotos verwalten">
-          Decks & Fotos
-        </button>
-        <label class="btn-press cursor-pointer px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Backup importieren">
-          Import
-          <input id="header-import-input" type="file" accept=".trbackup,.json,application/json,application/octet-stream" class="hidden" onchange="Backup.importAll(event)" />
-        </label>
-        <button onclick="Backup.exportAll()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Backup exportieren">
-          Export
+        <button onclick="WhoAmI.openDeckManager()" class="btn-press px-2.5 sm:px-3 py-1.5 rounded-xl bg-card border border-line text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap shrink-0" title="Decks & Fotos verwalten">
+          <span class="sm:hidden">Decks</span>
+          <span class="hidden sm:inline">Decks & Fotos</span>
         </button>
       </div>
     </div>
@@ -1139,6 +1218,13 @@
             <button onclick="DeckShare.shareCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-sage text-paper text-xs font-bold">Teilen</button>
             <button onclick="DeckShare.shareAllDecks()" class="btn-press px-3 py-2 rounded-xl bg-cobalt text-paper text-xs font-bold">Alle teilen</button>
             <button onclick="DeckShare.openReceiveModal()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">Empfangen</button>
+            <label class="btn-press cursor-pointer px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold" title="Backup importieren">
+              Import
+              <input id="header-import-input" type="file" accept=".trbackup,.json,application/json,application/octet-stream" class="hidden" onchange="Backup.importAll(event)" />
+            </label>
+            <button onclick="Backup.exportAll()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold" title="Backup exportieren">
+              Export
+            </button>
             <button onclick="WhoAmI.deleteCurrentDeck()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-terracotta/40 text-terracotta text-xs font-bold">Löschen</button>
           </div>
           <button onclick="WhoAmI.closeDeckManager()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
@@ -1314,8 +1400,6 @@
   <script>
     /**
      * 1. INDEXED DB HELPER (Persistenter Speicher für große Foto-Decks)
-     * Bewusst sehr simpel und versioniert (Schema v1), damit künftige
-     * Updates niemals alte Daten überschreiben.
      */
     const DB = {
       name: 'TischrundeDB',
@@ -1377,35 +1461,35 @@
       scores: { p1: 0, p2: 0 },
       toastTimer: null,
       theme: 'dark',
+      _catTimer: null,
+      _catIdleTimer: null,
+      _lastCatAnim: '',
 
       async init() {
-        // Theme laden (Dark Mode als Standard)
         try {
           const savedTheme = localStorage.getItem('tischrunde_theme');
           if (savedTheme === 'light') this.applyTheme('light');
           else this.applyTheme('dark');
         } catch (e) {}
 
-        // Punktestand laden
         try {
           const saved = JSON.parse(localStorage.getItem('tischrunde_scores') || 'null');
           if (saved && typeof saved.p1 === 'number') this.scores = saved;
         } catch (e) {}
 
-        // Browser/iOS explizit um dauerhaften Speicher für IndexedDB bitten
         try {
           if (navigator.storage && typeof navigator.storage.persist === 'function') {
             navigator.storage.persist().catch(() => {});
           }
         } catch (e) {}
 
-        // Spiele initialisieren
         Wavelength.init();
         await WhoAmI.init();
         ColorGame.init();
         KOGame.init();
         RankingGame.init();
         KMKGame.init();
+        this.bindCatAmbientReactions();
       },
 
       applyTheme(mode) {
@@ -1420,6 +1504,7 @@
 
       toggleTheme() {
         this.applyTheme(this.theme === 'dark' ? 'light' : 'dark');
+        this.reactCat('theme');
       },
 
       goHome() {
@@ -1427,6 +1512,7 @@
         document.getElementById('view-home').classList.remove('hidden');
         document.getElementById('btn-home').classList.add('hidden');
         WhoAmI.updateHomeCount();
+        this.reactCat('nav');
       },
 
       openGame(gameId) {
@@ -1443,38 +1529,7 @@
         } else if (gameId === 'kmk') {
           KMKGame.onOpen();
         }
-      },
-
-      addScore(player, delta) {
-        if (player === 1) this.scores.p1 += delta;
-        else this.scores.p2 += delta;
-        localStorage.setItem('tischrunde_scores', JSON.stringify(this.scores));
-      },
-
-      resetScores() {
-        this.scores = { p1: 0, p2: 0 };
-        localStorage.setItem('tischrunde_scores', JSON.stringify(this.scores));
-        this.toast('Punkte zurückgesetzt');
-      },
-
-      renderScores() {
-        const p1 = document.getElementById('score-p1');
-        const p2 = document.getElementById('score-p2');
-        const p1m = document.getElementById('score-p1-mob');
-        const p2m = document.getElementById('score-p2-mob');
-        if (p1) p1.textContent = this.scores.p1;
-        if (p2) p2.textContent = this.scores.p2;
-        if (p1m) p1m.textContent = this.scores.p1;
-        if (p2m) p2m.textContent = this.scores.p2;
-      },
-
-      openBackupModal() {
-        const el = document.getElementById('modal-backup');
-        if (el) el.classList.remove('hidden');
-      },
-      closeBackupModal() {
-        const el = document.getElementById('modal-backup');
-        if (el) el.classList.add('hidden');
+        this.reactCat('nav');
       },
 
       toast(msg) {
@@ -1483,6 +1538,65 @@
         el.classList.remove('hidden');
         clearTimeout(this.toastTimer);
         this.toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      },
+
+      bindCatAmbientReactions() {
+        const scheduleIdle = () => {
+          clearTimeout(this._catIdleTimer);
+          const wait = 9000 + Math.floor(Math.random() * 11000);
+          this._catIdleTimer = setTimeout(() => {
+            if (!document.hidden) {
+              this.reactCat('idle');
+            }
+            scheduleIdle();
+          }, wait);
+        };
+        scheduleIdle();
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            this.reactCat('peek');
+          }
+        });
+      },
+
+      pickCatAnimation(kind) {
+        const pools = {
+          happy: ['happy', 'boop', 'stretch'],
+          theme: ['stretch', 'peek', 'click'],
+          nav: ['peek', 'click', 'stretch'],
+          idle: ['peek', 'stretch', 'click'],
+          click: ['click', 'boop', 'peek', 'stretch']
+        };
+        const list = pools[kind] || pools.click;
+        // Kontext + Zufall: bei 'happy' 70% happy, sonst gemischt ohne direkte Wiederholung
+        if (kind === 'happy' && Math.random() < 0.7) return 'happy';
+        const candidates = list.filter(a => a !== this._lastCatAnim);
+        const pool = candidates.length ? candidates : list;
+        return pool[Math.floor(Math.random() * pool.length)];
+      },
+
+      reactCat(kind = 'click') {
+        const cat = document.getElementById('header-cat');
+        if (!cat) return;
+        const anim = this.pickCatAnimation(kind);
+        this._lastCatAnim = anim;
+        const cls = `is-react-${anim}`;
+        const allClasses = [
+          'is-react-click',
+          'is-react-happy',
+          'is-react-peek',
+          'is-react-stretch',
+          'is-react-boop'
+        ];
+        cat.classList.remove(...allClasses);
+        void cat.offsetWidth;
+        cat.classList.add(cls);
+        clearTimeout(this._catTimer);
+        const duration = anim === 'happy' ? 900 : anim === 'stretch' ? 860 : anim === 'peek' ? 760 : 650;
+        this._catTimer = setTimeout(() => {
+          cat.classList.remove(...allClasses);
+        }, duration);
       }
     };
 
@@ -1492,7 +1606,6 @@
     const Backup = {
       pendingData: null,
 
-      // Komprimiert ein Data-URL-Bild dezent für kleinere .trbackup-Dateien
       compressDataUrl(dataUrl, maxDim = 320, quality = 0.72) {
         return new Promise((resolve) => {
           if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
@@ -1523,7 +1636,6 @@
               const ctx = canvas.getContext('2d');
               ctx.drawImage(img, 0, 0, w, h);
               const compressed = canvas.toDataURL('image/jpeg', quality);
-              // Nur übernehmen, wenn es tatsächlich kleiner geworden ist
               resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
             } catch (e) {
               resolve(dataUrl);
@@ -1534,7 +1646,6 @@
         });
       },
 
-      // Normalisiert ein Deck aus älteren oder neueren Backup-Versionen
       normalizeDeck(deck, fallbackIdx = 0) {
         const safeId = deck.id || `deck-legacy-${Date.now()}-${fallbackIdx}`;
         const safeName = (typeof deck.name === 'string' && deck.name.trim()) ? deck.name.trim() : 'Importiertes Deck';
@@ -1561,7 +1672,6 @@
           App.toast('Komprimiere Bilder für Export…');
           const decks = await DB.getAllDecks();
 
-          // Alle Bilder dezent komprimieren, damit die Backup-Datei deutlich kleiner wird
           const compressedDecks = [];
           for (const deck of decks) {
             const newCards = [];
@@ -1573,11 +1683,7 @@
               } else {
                 originalImg = img;
               }
-              newCards.push({
-                ...c,
-                img,
-                originalImg
-              });
+              newCards.push({ ...c, img, originalImg });
             }
             compressedDecks.push({ ...deck, cards: newCards });
           }
@@ -1603,6 +1709,7 @@
           URL.revokeObjectURL(url);
           const sizeKb = Math.round(blob.size / 1024);
           App.toast(`Backup heruntergeladen (${sizeKb >= 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB'})!`);
+          App.reactCat('happy');
         } catch (err) {
           App.toast('Fehler beim Export');
         }
@@ -1615,7 +1722,6 @@
           const text = await file.text();
           const data = JSON.parse(text);
 
-          // Abwärtskompatibilität für v1, v2, v3 & alte Einzel-Deck-Formate
           if (!data || typeof data !== 'object') {
             App.toast('Ungültige Backup-Datei');
             return;
@@ -1631,79 +1737,7 @@
 
           data.decks = data.decks.map((d, i) => this.normalizeDeck(d, i));
           this.pendingData = data;
-          const existingDecks = await DB.getAllDecks();
-          const existingTotalFaces = existingDecks.reduce((sum, d) => sum + (Array.isArray(d.cards) ? d.cards.length : 0), 0);
-          const incomingTotalFaces = data.decks.reduce((sum, d) => sum + (Array.isArray(d.cards) ? d.cards.length : 0), 0);
-
-          const summaryEl = document.getElementById('import-diff-summary');
-          const listEl = document.getElementById('import-diff-list');
-          const subtitleEl = document.getElementById('import-confirm-subtitle');
-
-          if (!summaryEl || !listEl) {
-            await this.confirmPendingImport();
-            return;
-          }
-
-          if (existingTotalFaces === 0) {
-            if (subtitleEl) subtitleEl.textContent = 'Aktuell sind keine Faces gespeichert.';
-            summaryEl.textContent = `${data.decks.length} Decks, ${incomingTotalFaces} faces total`;
-            listEl.classList.add('hidden');
-            listEl.innerHTML = '';
-          } else {
-            if (subtitleEl) subtitleEl.textContent = 'Änderungen im Vergleich zum aktuellen Stand';
-            const existingMap = new Map(existingDecks.map(d => [d.id, d]));
-            const incomingMap = new Map(data.decks.map(d => [d.id, d]));
-
-            const changes = [];
-            let totalAdded = 0;
-            let totalRemoved = 0;
-
-            for (const inc of data.decks) {
-              const incCount = Array.isArray(inc.cards) ? inc.cards.length : 0;
-              if (!existingMap.has(inc.id)) {
-                totalAdded += incCount;
-                changes.push({ text: `${inc.name}: +${incCount} Faces (*NEW)`, cls: 'text-sage font-bold' });
-              } else {
-                const ex = existingMap.get(inc.id);
-                const exCount = Array.isArray(ex.cards) ? ex.cards.length : 0;
-                const diff = incCount - exCount;
-                if (diff > 0) {
-                  totalAdded += diff;
-                  changes.push({ text: `${inc.name}: +${diff} Faces`, cls: 'text-sage' });
-                } else if (diff < 0) {
-                  totalRemoved += Math.abs(diff);
-                  changes.push({ text: `${inc.name}: ${diff} Faces`, cls: 'text-terracotta' });
-                }
-              }
-            }
-
-            for (const ex of existingDecks) {
-              if (!incomingMap.has(ex.id)) {
-                const exCount = Array.isArray(ex.cards) ? ex.cards.length : 0;
-                totalRemoved += exCount;
-                changes.push({ text: `${ex.name}: removed`, cls: 'text-terracotta font-bold' });
-              }
-            }
-
-            const maxShown = 8;
-            if (changes.length === 0) {
-              summaryEl.textContent = `Keine Unterschiede (${data.decks.length} Decks, ${incomingTotalFaces} faces total).`;
-              listEl.classList.add('hidden');
-              listEl.innerHTML = '';
-            } else {
-              summaryEl.textContent = `${data.decks.length} Decks im Backup (total +${totalAdded}|-${totalRemoved} faces)`;
-              const shown = changes.slice(0, maxShown);
-              const extra = changes.length - shown.length;
-              let html = shown.map(ch => `<div class="${ch.cls}">${ch.text}</div>`).join('');
-              if (extra > 0) {
-                html += `<div class="text-muted pt-1">....${extra} more changes (total +${totalAdded}|-${totalRemoved} faces)</div>`;
-              }
-              listEl.innerHTML = html;
-              listEl.classList.remove('hidden');
-            }
-          }
-
-          document.getElementById('modal-import-confirm')?.classList.remove('hidden');
+          await this.confirmPendingImport();
         } catch (e) {
           App.toast('Konnte Datei nicht lesen');
         } finally {
@@ -1714,15 +1748,12 @@
       cancelPendingImport() {
         this.pendingData = null;
         document.getElementById('modal-import-confirm')?.classList.add('hidden');
-        const oldBox = document.getElementById('backup-confirm-box');
-        if (oldBox) oldBox.classList.add('hidden');
       },
 
       async confirmPendingImport() {
         const data = this.pendingData;
         if (!data) return;
         try {
-          // Bestehende Decks, die nicht mehr im Backup sind, entfernen (damit es zum Diff passt)
           const existingDecks = await DB.getAllDecks();
           const incomingIds = new Set(data.decks.map(d => d.id));
           for (const ex of existingDecks) {
@@ -1735,7 +1766,6 @@
               await DB.saveDeck(deck);
             }
           }
-          // Optionale Felder nur überschreiben, wenn sie im Backup wirklich vorhanden sind
           if (Array.isArray(data.customWavelengthPairs)) {
             Wavelength.customPairs = data.customWavelengthPairs;
             Wavelength.saveCustomPairs();
@@ -1751,12 +1781,25 @@
           if (data.scores && typeof data.scores.p1 === 'number') {
             App.scores = data.scores;
             localStorage.setItem('tischrunde_scores', JSON.stringify(App.scores));
-            App.renderScores();
           }
+
+          WhoAmI.downSet.clear();
+          WhoAmI.clearOpponent();
           await WhoAmI.loadDecks();
+          if (data.decks[0]?.id) {
+            WhoAmI.currentDeckId = data.decks[0].id;
+            WhoAmI.renderSelect();
+            WhoAmI.renderBoard();
+          }
+          if (!document.getElementById('modal-deck').classList.contains('hidden')) {
+            WhoAmI.selectMode = false;
+            WhoAmI.selectedGroupIds.clear();
+            WhoAmI.updateSelectUi();
+            WhoAmI.renderManager();
+          }
           this.cancelPendingImport();
-          App.closeBackupModal();
           App.toast(`${data.decks.length} Deck(s) importiert!`);
+          App.reactCat('happy');
         } catch (e) {
           console.error('Import-Fehler:', e);
           App.toast('Fehler beim Importieren');
@@ -1766,7 +1809,6 @@
 
     /**
      * 4. SPIEL 1: SPEKTRUM (WAVELENGTH)
-     * Mit Shuffle-Bag (keine direkten Wiederholungen) & Custom-Paaren.
      */
     const Wavelength = {
       basePrompts: [
@@ -1820,19 +1862,17 @@
 
       saveCustomPairs() {
         localStorage.setItem('tischrunde_wl_custom', JSON.stringify(this.customPairs));
-        this.bag = []; // Bag neu mischen, damit neue Paare sofort dran kommen
+        this.bag = [];
         this.updateCustomCount();
       },
 
       refillBag() {
         const all = this.getAllPrompts();
         this.bag = [...all];
-        // Fisher-Yates Shuffle
         for (let i = this.bag.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
         }
-        // Verhindern, dass das letzte Paar sofort als erstes im neuen Durchgang kommt
         if (this.bag.length > 1) {
           const firstKey = `${this.bag[this.bag.length - 1][0]}|${this.bag[this.bag.length - 1][1]}`;
           if (firstKey === this.lastPromptKey) {
@@ -1928,7 +1968,6 @@
       },
 
       spinTarget() {
-        // Zufälliger Winkel zwischen -70° und +70°
         this.targetAngle = Math.round((Math.random() * 140) - 70);
         this.shutterOpen = false;
         this.renderTarget();
@@ -1972,6 +2011,8 @@
         else if (diff <= 20) msg = 'Treffer! +2 Punkte';
         document.getElementById('wl-result-badge').textContent = msg;
         App.toast(msg);
+        if (diff <= 20) App.reactCat('happy');
+        else App.reactCat('peek');
       },
 
       bindPointerOnDial() {
@@ -1991,98 +2032,6 @@
         svg.addEventListener('pointerdown', (e) => { dragging = true; updateFromEvent(e); });
         window.addEventListener('pointermove', (e) => { if (dragging) updateFromEvent(e); });
         window.addEventListener('pointerup', () => { dragging = false; });
-      },
-
-      async createDeck() {
-        const inp = document.getElementById('wi-new-deck-name');
-        const name = inp.value.trim();
-        if (!name) return;
-        const deck = { id: 'deck-' + Date.now(), name, cards: [] };
-        await DB.saveDeck(deck);
-        this.decks.push(deck);
-        this.currentDeckId = deck.id;
-        inp.value = '';
-        this.renderSelect();
-        this.renderManager();
-        App.toast(`Deck „${name}“ erstellt`);
-      },
-
-      async deleteCurrentDeck() {
-        if (this.decks.length <= 1) {
-          App.toast('Mindestens ein Deck muss bleiben.');
-          return;
-        }
-        const deck = this.getCurrentDeck();
-        if (!deck) return;
-        const text = document.getElementById('wi-deck-delete-text');
-        if (text) {
-          text.textContent = `Deck „${deck.name}“ (${deck.cards.length} Karten) wirklich dauerhaft löschen?`;
-        }
-        document.getElementById('modal-wi-deck-delete').classList.remove('hidden');
-      },
-
-      closeDeckDeleteConfirm() {
-        document.getElementById('modal-wi-deck-delete').classList.add('hidden');
-      },
-
-      async confirmDeleteDeck() {
-        const deck = this.getCurrentDeck();
-        if (!deck || this.decks.length <= 1) {
-          this.closeDeckDeleteConfirm();
-          return;
-        }
-        await DB.deleteDeck(deck.id);
-        this.decks = this.decks.filter(d => d.id !== deck.id);
-        this.currentDeckId = this.decks[0].id;
-        this.closeDeckDeleteConfirm();
-        this.renderSelect();
-        this.renderManager();
-        App.toast('Deck gelöscht');
-      },
-
-      async deleteCard(cardId) {
-        const deck = this.getCurrentDeck();
-        deck.cards = deck.cards.filter(c => c.id !== cardId);
-        await DB.saveDeck(deck);
-        this.renderManager();
-      },
-
-      // Fotos automatisch auf 420px verkleinern (schnell & Backup-freundlich)
-      compressImage(file) {
-        return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-              const max = 420;
-              let w = img.width, h = img.height;
-              if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
-              else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
-              const canvas = document.createElement('canvas');
-              canvas.width = w; canvas.height = h;
-              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-              resolve(canvas.toDataURL('image/jpeg', 0.72));
-            };
-            img.src = e.target.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      },
-
-      async handleImageUpload(event) {
-        const files = Array.from(event.target.files || []);
-        if (!files.length) return;
-        const deck = this.getCurrentDeck();
-        App.toast(`Verarbeite ${files.length} Foto(s)…`);
-        for (const file of files) {
-          const dataUrl = await this.compressImage(file);
-          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 22) || 'Person';
-          deck.cards.push({ id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2,6), name: cleanName, emoji: null, img: dataUrl });
-        }
-        await DB.saveDeck(deck);
-        this.renderManager();
-        App.toast(`${files.length} Foto(s) gespeichert!`);
-        event.target.value = '';
       }
     };
 
@@ -2096,22 +2045,18 @@
       seed: '',
       roundSize: 16,
 
-      // Multi-Select State im Deck-Manager
       selectMode: false,
       selectedGroupIds: new Set(),
 
-      // Multi-Select State im Game-View (einzelne Gesichter/Karten)
       boardSelectMode: false,
       boardSelectedCardIds: new Set(),
 
-      // Gegner-Auswahl State
       pickOpponentMode: false,
       opponentCardId: null,
 
-      // Crop-Editor State
-      cropQueue: [],     // Array aus { src, editingGroupId?, initialNormBoxes? }
+      cropQueue: [],
       cropIndex: 0,
-      cropBoxes: [],     // Array aus { x, y, size } in px relativ zum angezeigten Bild
+      cropBoxes: [],
       activeBoxIdx: -1,
       addFaceMode: false,
       dragState: null,
@@ -2132,6 +2077,7 @@
         this.renderSelect();
         this.renderManager();
         document.getElementById('modal-deck')?.classList.remove('hidden');
+        App.reactCat('peek');
       },
 
       toggleSelectMode() {
@@ -2160,11 +2106,7 @@
       async loadDecks() {
         this.decks = await DB.getAllDecks();
         if (this.decks.length === 0) {
-          const emptyDeck = {
-            id: 'deck-main',
-            name: 'Mein Deck',
-            cards: []
-          };
+          const emptyDeck = { id: 'deck-main', name: 'Mein Deck', cards: [] };
           await DB.saveDeck(emptyDeck);
           this.decks = [emptyDeck];
         }
@@ -2203,6 +2145,7 @@
         this.clearOpponent();
         this.renderSelect();
         this.renderBoard();
+        App.reactCat('nav');
       },
 
       switchDeckFromManager(deckId) {
@@ -2218,6 +2161,7 @@
           this.pickOpponentMode = false;
           this.updateOpponentUi();
           this.renderBoard();
+          App.reactCat('happy');
           return;
         }
         if (this.boardSelectMode) {
@@ -2235,6 +2179,7 @@
         } else {
           this.renderBoard();
         }
+        if (Math.random() < 0.25) App.reactCat('click');
       },
 
       togglePickOpponentMode() {
@@ -2256,6 +2201,7 @@
         this.pickOpponentMode = false;
         this.updateOpponentUi();
         this.renderBoard();
+        App.reactCat('happy');
       },
 
       clearOpponent() {
@@ -2336,7 +2282,6 @@
           return;
         }
         const before = deck.cards.length;
-        // Nur die jeweils ausgewählten Karten/Gesichter entfernen (nicht die ganze Gruppe)
         deck.cards = deck.cards.filter(c => !this.boardSelectedCardIds.has(c.id));
         const removed = before - deck.cards.length;
         this.boardSelectedCardIds.forEach(id => this.downSet.delete(id));
@@ -2360,6 +2305,7 @@
         } else {
           this.renderBoard();
         }
+        App.reactCat('nav');
       },
 
       toggleGroupSelection(groupId) {
@@ -2411,6 +2357,7 @@
         this.renderSelect();
         this.renderManager();
         App.toast(`Deck „${name}“ erstellt`);
+        App.reactCat('happy');
       },
 
       async deleteCurrentDeck() {
@@ -2444,14 +2391,6 @@
         this.renderSelect();
         this.renderManager();
         App.toast('Deck gelöscht');
-      },
-
-      async deleteCard(cardId) {
-        const deck = this.getCurrentDeck();
-        deck.cards = deck.cards.filter(c => c.id !== cardId);
-        await DB.saveDeck(deck);
-        this.renderSelect();
-        this.renderManager();
       },
 
       async deleteEditingCard() {
@@ -2505,7 +2444,6 @@
         }).join('');
       },
 
-      // --- DRAG & DROP, PASTE & URL-IMPORT ---
       bindManagerDropAndPaste() {
         const modal = document.getElementById('modal-deck');
         if (!modal) return;
@@ -2590,14 +2528,12 @@
         this.startCropQueue(queue);
       },
 
-      // --- FOTO UPLOAD & CROP-EDITOR ---
       readFileAsDataUrl(file) {
         return new Promise((resolve) => {
           const reader = new FileReader();
           reader.onload = (e) => {
             const img = new Image();
             img.onload = () => {
-              // Originalbild auf max. 1200px begrenzen, damit IndexedDB flott bleibt
               const max = 1200;
               let w = img.width, h = img.height;
               if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
@@ -2624,9 +2560,7 @@
         const cards = (deck?.cards || []).filter(c => (c.groupId || c.id) === groupId);
         if (!cards.length) return;
         const first = cards[0];
-        const initialNormBoxes = cards
-          .map(c => c.cropNorm)
-          .filter(Boolean);
+        const initialNormBoxes = cards.map(c => c.cropNorm).filter(Boolean);
         this.startCropQueue([{
           src: first.originalImg || first.img,
           editingGroupId: groupId,
@@ -2665,7 +2599,7 @@
           } else {
             this.cropBoxes = [];
             this.activeBoxIdx = -1;
-            this.addFaceMode = true; // Initial direkt ziehen können
+            this.addFaceMode = true;
           }
           this.updateAddFaceBtn();
           this.renderCropBoxes();
@@ -2728,19 +2662,13 @@
           const img = document.getElementById('wi-crop-img');
           const rect = img.getBoundingClientRect();
 
-          // Neue Box aufziehen, wenn addFaceMode aktiv ist oder noch keine Box existiert
           if ((!boxEl && this.addFaceMode) || this.cropBoxes.length === 0) {
             const startPxX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
             const startPxY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
             const newIdx = this.cropBoxes.length;
             this.cropBoxes.push({ x: startPxX, y: startPxY, size: 1 });
             this.activeBoxIdx = newIdx;
-            this.dragState = {
-              mode: 'create',
-              idx: newIdx,
-              anchorX: startPxX,
-              anchorY: startPxY
-            };
+            this.dragState = { mode: 'create', idx: newIdx, anchorX: startPxX, anchorY: startPxY };
             e.preventDefault();
             stage.setPointerCapture?.(e.pointerId);
             this.renderCropBoxes();
@@ -2883,7 +2811,6 @@
 
         const newCards = [];
         if (this.cropBoxes.length === 0) {
-          // Falls keine Box gezogen wurde: automatisch zentrierten 1:1 Ausschnitt nehmen
           const url = await this.centerCropDataUrl(item.src);
           newCards.push({
             id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -2910,7 +2837,6 @@
         }
 
         if (item.editingGroupId) {
-          // Alte Karten dieser Gruppe an derselben Position durch die neuen ersetzen
           const firstIdx = deck.cards.findIndex(c => (c.groupId || c.id) === item.editingGroupId);
           deck.cards = deck.cards.filter(c => (c.groupId || c.id) !== item.editingGroupId);
           if (firstIdx !== -1) {
@@ -2932,6 +2858,7 @@
         } else {
           this.cancelCrop();
           App.toast('Gespeichert!');
+          App.reactCat('happy');
         }
       },
 
@@ -2946,6 +2873,7 @@
         await DB.saveDeck(deck);
         this.cancelCrop();
         App.toast('Alle Fotos gespeichert!');
+        App.reactCat('happy');
       },
 
       cancelCrop() {
@@ -2955,7 +2883,7 @@
         this.renderSelect();
         this.renderManager();
       },
-      // Deterministischer Zufallsgenerator für identische Karten auf beiden Geräten
+
       seededRandom(str) {
         let h = 2166136261 >>> 0;
         for (let i = 0; i < str.length; i++) {
@@ -2985,6 +2913,7 @@
         document.getElementById('wi-seed-input').value = code;
         this.applySync();
         App.toast(`Sync-Code: ${code} (auf dem 2. Gerät eingeben)`);
+        App.reactCat('click');
       },
 
       getActiveCards() {
@@ -2992,7 +2921,6 @@
         if (!deck) return [];
         let cards = [...deck.cards];
         if (this.seed) {
-          // Alphabetisch vorsortieren, damit die Basisreihenfolge auf beiden Geräten gleich ist
           cards.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
           const rand = this.seededRandom(this.seed);
           for (let i = cards.length - 1; i > 0; i--) {
@@ -3005,17 +2933,18 @@
         }
         return cards;
       },
+
       renderBoard() {
         const deck = this.getCurrentDeck();
         const board = document.getElementById('wi-board');
         const cards = this.getActiveCards();
         if (!deck || cards.length === 0) {
           board.innerHTML = `<div class="col-span-full bg-card border-2 border-dashed border-line rounded-2xl p-10 text-center text-muted">
-            Noch keine Fotos in diesem Deck. Tippe oben auf <b>„Decks & Fotos“</b>, um Fotos hinzuzuzufügen.
+            Noch keine Fotos in diesem Deck. Tippe oben auf <b>„Decks & Fotos“</b>, um Fotos hinzuzufügen.
           </div>`;
           return;
         }
-        let html = cards.map(c => {
+        board.innerHTML = cards.map(c => {
           const isDown = !this.boardSelectMode && !this.pickOpponentMode && this.downSet.has(c.id);
           const isSelected = this.boardSelectMode && this.boardSelectedCardIds.has(c.id);
           const isOpponent = this.pickOpponentMode && this.opponentCardId === c.id;
@@ -3032,15 +2961,11 @@
             </div>
           `;
         }).join('');
-
-        board.innerHTML = html;
       }
     };
 
     /**
      * 5b. DECK SHARE (Ende-zu-Ende-verschlüsseltes Teilen über /api/share)
-     * - Der 6-stellige Code verlässt niemals den Browser (nur ein SHA-256-Hash als ID).
-     * - Verschlüsselung: PBKDF2 (100k Iterationen, SHA-256) + AES-GCM 256-bit.
      */
     const DeckShare = {
       lastCode: '',
@@ -3108,7 +3033,6 @@
           const iv = crypto.getRandomValues(new Uint8Array(12));
           const key = await this.deriveKey(code, salt);
 
-          // Nur die zugeschnittenen Vorschaubilder senden (kompakt & schnell)
           const cleanDeck = {
             name: deck.name,
             cards: deck.cards.map(c => ({
@@ -3144,6 +3068,7 @@
           document.getElementById('wi-share-subtitle').textContent = `Deck „${deck.name}“ (${deck.cards.length} Karten) liegt verschlüsselt bereit:`;
           document.getElementById('wi-share-code').textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
           document.getElementById('modal-wi-share').classList.remove('hidden');
+          App.reactCat('happy');
         } catch (err) {
           console.error('Share-Fehler:', err);
           App.toast('Teilen fehlgeschlagen (/api/share erreichbar?)');
@@ -3208,6 +3133,7 @@
           document.getElementById('wi-share-subtitle').textContent = `${cleanDecks.length} Deck(s) (${totalCards} Karten gesamt) liegen verschlüsselt bereit:`;
           document.getElementById('wi-share-code').textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
           document.getElementById('modal-wi-share').classList.remove('hidden');
+          App.reactCat('happy');
         } catch (err) {
           console.error('Share-All-Fehler:', err);
           App.toast('Teilen fehlgeschlagen (/api/share erreichbar?)');
@@ -3298,11 +3224,15 @@
             WhoAmI.clearOpponent();
             await WhoAmI.loadDecks();
             if (!document.getElementById('modal-deck').classList.contains('hidden')) {
+              WhoAmI.selectMode = false;
+              WhoAmI.selectedGroupIds.clear();
+              WhoAmI.updateSelectUi();
               WhoAmI.renderManager();
             }
 
             this.closeReceiveModal();
             App.toast(`${sharedData.decks.length} Deck(s) (${totalCards} Karten) empfangen!`);
+            App.reactCat('happy');
           } else {
             const newDeck = {
               id: 'deck-shared-' + Date.now(),
@@ -3315,11 +3245,15 @@
             WhoAmI.clearOpponent();
             await WhoAmI.loadDecks();
             if (!document.getElementById('modal-deck').classList.contains('hidden')) {
+              WhoAmI.selectMode = false;
+              WhoAmI.selectedGroupIds.clear();
+              WhoAmI.updateSelectUi();
               WhoAmI.renderManager();
             }
 
             this.closeReceiveModal();
             App.toast(`Deck „${newDeck.name}“ (${newDeck.cards.length} Karten) empfangen!`);
+            App.reactCat('happy');
           }
         } catch (err) {
           console.error('Receive-Fehler:', err);
@@ -3331,15 +3265,15 @@
     };
 
     /**
-     * 6. SPIEL 3: FARBE RATEN (HUES & CUES RASTER 16 x 30, A-P / 1-30)
+     * 6. SPIEL 3: FARBE RATEN (16 x 30, A-P / 1-30)
      */
     const ColorGame = {
       cols: 30,
       rows: 16,
       rowLabels: 'ABCDEFGHIJKLMNOP'.split(''),
-      mode: 'free',  // 'free' | 'cards'
-      phase: 'pick', // 'pick' | 'guess' | 'reveal'
-      secret: null,  // { r, c, coord, hex }
+      mode: 'free',
+      phase: 'pick',
+      secret: null,
       guess: null,
       cardOptions: [],
       cardCovered: false,
@@ -3433,47 +3367,30 @@
         }).join('');
       },
 
-      resizeCanvas() {
-        // Grid ist CSS-basiert, kein Canvas-Resize nötig
-      },
+      resizeCanvas() {},
 
-      // Exakte Farbanordnung nach Hues & Cues Board (16x30)
       cellColor(r, c) {
-        const u = c / (this.cols - 1); // 0..1 links -> rechts
-        const v = r / (this.rows - 1); // 0..1 oben -> unten
-
-        // Farbton-Mapping wie auf dem Brett:
-        // Oben (v=0): Rot/Braun (0°) -> Rot -> Magenta (320°) -> Lila/Blau (255°)
-        // Mitte (v=0.5): Orange/Gelb (45°) -> Rosa/Weiß -> Hellblau (205°)
-        // Unten (v=1): Gelbgrün (75°) -> Grün (140°) -> Türkis/Cyan (195°)
+        const u = c / (this.cols - 1);
+        const v = r / (this.rows - 1);
         let hue;
         let sat = 86;
         let light = 50;
 
         if (v <= 0.5) {
-          const t = v / 0.5; // 0 (Reihe A) -> 1 (Reihe H/I)
-          // Links oben (Braun/Rot) geht nach unten links (Gelb)
-          const leftHue = 8 + t * 44;     // 8° -> 52°
-          // Rechts oben (Violett/Indigo) geht nach unten rechts (Blau)
-          const rightHue = 285 - t * 65;  // 285° -> 220°
-          // Interpolation über Rot -> Magenta -> Violett (kürzester Weg über 360°)
+          const t = v / 0.5;
+          const leftHue = 8 + t * 44;
+          const rightHue = 285 - t * 65;
           const hStart = leftHue;
           const hEnd = rightHue - 360;
           hue = (hStart + (hEnd - hStart) * u + 360) % 360;
-
-          // Helligkeit: Reihe A ist dunkel (~24%), Richtung Mitte deutlich heller (~86%)
           light = 24 + Math.pow(t, 1.15) * 62;
-          // In der oberen Mitte leicht entsättigen für die typischen Pastell-/Rosa-/Beige-Reihen
           const midFade = Math.sin(u * Math.PI);
           sat = 78 + (1 - t) * 12 - Math.pow(t, 1.8) * midFade * 22;
         } else {
-          const t = (v - 0.5) / 0.5; // 0 (Reihe I) -> 1 (Reihe P)
-          // Links (Gelb -> Gelbgrün/Limette), Rechts (Blau -> Cyan/Türkis)
-          const leftHue = 52 + t * 43;    // 52° -> 95°
-          const rightHue = 220 - t * 22;  // 220° -> 198°
+          const t = (v - 0.5) / 0.5;
+          const leftHue = 52 + t * 43;
+          const rightHue = 220 - t * 22;
           hue = leftHue + (rightHue - leftHue) * u;
-
-          // Helligkeit: Von der hellen Mitte (~86%) runter zu kräftigem Mittelton (~42%)
           light = 86 - Math.pow(t, 0.9) * 44;
           const midFade = Math.sin(u * Math.PI);
           sat = 72 + t * 18 - Math.pow(1 - t, 1.8) * midFade * 26;
@@ -3488,7 +3405,6 @@
         const tpl = `20px repeat(${this.cols}, minmax(0, 1fr)) 20px`;
         let html = '';
 
-        // Kopfzeile 1..30
         html += `<div class="grid gap-[2px]" style="grid-template-columns: ${tpl};"><div></div>`;
         for (let c = 0; c < this.cols; c++) {
           html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 text-center leading-4">${c + 1}</div>`;
@@ -3532,7 +3448,6 @@
           html += `</div>`;
         }
 
-        // Fußzeile 1..30
         html += `<div class="grid gap-[2px]" style="grid-template-columns: ${tpl};"><div></div>`;
         for (let c = 0; c < this.cols; c++) {
           html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 text-center leading-4">${c + 1}</div>`;
@@ -3594,6 +3509,8 @@
           document.getElementById('col-action-btn').classList.add('hidden');
           document.getElementById('col-status').textContent = `Ziel war ${this.secret.coord} · Tipp war ${this.guess.coord}`;
           this.renderGrid();
+          if (dr <= 2 && dc <= 2) App.reactCat('happy');
+          else App.reactCat('peek');
         }
       },
 
@@ -3619,94 +3536,6 @@
           this.renderCardPanel();
         }
         this.renderGrid();
-      }
-    };
-
-    /**
-     * 8. SPIEL 5: TIMER & IMPULS
-     */
-    const TimerGame = {
-      duration: 5,
-      remaining: 5,
-      interval: null,
-      mode: 'nenn3',
-      prompts: {
-        nenn3: [
-          'Nenne 3 Dinge, die man im Kühlschrank findet',
-          'Nenne 3 rote Früchte',
-          'Nenne 3 Ausreden fürs Zuspätkommen',
-          'Nenne 3 Länder in Asien',
-          'Nenne 3 Dinge, die man am Strand vergisst',
-          'Nenne 3 Dinge, die richtig teuer sind',
-          'Nenne 3 Serien, die fast jeder kennt'
-        ],
-        wer: [
-          'Wer würde eher im Urlaub den Pass vergessen?',
-          'Wer würde eher bei einem Horrorfilm wegschauen?',
-          'Wer würde eher nachts noch Essen bestellen?',
-          'Wer würde eher in einer Zombie-Apokalypse überleben?',
-          'Wer braucht morgens länger im Bad?'
-        ],
-        buchstabe: 'ABCDEFGHIJKLMNOPRSTUWZ'.split('')
-      },
-
-      init() {
-        this.updateDisplay();
-      },
-
-      setDuration(sec) {
-        this.stop();
-        this.duration = sec;
-        this.remaining = sec;
-        this.updateDisplay();
-      },
-
-      updateDisplay() {
-        document.getElementById('tg-display').textContent = Math.max(0, this.remaining).toFixed(1);
-      },
-
-      stop() {
-        clearInterval(this.interval);
-        this.interval = null;
-        document.getElementById('tg-btn').textContent = 'Starten';
-      },
-
-      toggle() {
-        if (this.interval) {
-          this.stop();
-          return;
-        }
-        if (this.remaining <= 0) this.remaining = this.duration;
-        document.getElementById('tg-btn').textContent = 'Stopp';
-        const start = Date.now();
-        const startVal = this.remaining;
-        this.interval = setInterval(() => {
-          const elapsed = (Date.now() - start) / 1000;
-          this.remaining = startVal - elapsed;
-          this.updateDisplay();
-          if (this.remaining <= 0) {
-            this.stop();
-            this.remaining = 0;
-            this.updateDisplay();
-            App.toast('⏰ Zeit abgelaufen!');
-          }
-        }, 50);
-      },
-
-      setMode(m) {
-        this.mode = m;
-        ['nenn3', 'wer', 'buchstabe'].forEach(id => {
-          const btn = document.getElementById('tg-m-' + id);
-          if (id === m) btn.className = 'px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold';
-          else btn.className = 'px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
-        });
-        this.nextPrompt();
-      },
-
-      nextPrompt() {
-        const list = this.prompts[this.mode];
-        const pick = list[Math.floor(Math.random() * list.length)];
-        document.getElementById('tg-prompt').textContent = this.mode === 'buchstabe' ? `Buchstabe: ${pick}` : pick;
       }
     };
 
@@ -3755,7 +3584,7 @@
     };
 
     /**
-     * 9. SPIEL 4: K.O.-TURNIER (mit 20 vordefinierten & eigenen Fragen)
+     * 9. SPIEL 4: K.O.-TURNIER
      */
     const KOGame = {
       baseQuestions: [
@@ -3902,7 +3731,6 @@
         }
         wrap.classList.remove('hidden');
 
-        // Gesamte Baumstruktur vorab aus der initialen Kartenanzahl berechnen
         const r0Len = this.roundsHistory[0].length;
         const roundSizes = [];
         let sz = r0Len;
@@ -3911,7 +3739,6 @@
           sz = Math.ceil(sz / 2);
         }
 
-        // Aktuellen Stand inkl. sofortigem Aufbau der nächsten Runde zusammenbauen
         const filledRounds = roundSizes.map((_, rIdx) => this.roundsHistory[rIdx] ? this.roundsHistory[rIdx].slice() : []);
         const activeR = this.roundNum - 1;
         if (this.roundCards.length > 1 && this.nextRoundCards.length > 0) {
@@ -3923,7 +3750,7 @@
         const champion = this.roundCards.length === 1 ? this.roundCards[0] : null;
 
         const baseMatchCount = Math.ceil(r0Len / 2);
-        const slotHeight = 64; // px pro Erstrunden-Duell für exakte vertikale Ausrichtung
+        const slotHeight = 64;
         const totalHeight = baseMatchCount * slotHeight;
 
         const colHtml = roundSizes.map((rSize, rIdx) => {
@@ -4013,6 +3840,7 @@
           const w = this.roundCards[0];
           document.getElementById('ko-winner-card').innerHTML = `<img src="${w.img}" alt="" class="w-full h-full object-cover" />`;
           this.renderBracket();
+          App.reactCat('happy');
           return;
         }
 
@@ -4027,7 +3855,6 @@
           return;
         }
 
-        // Ungerade Anzahl: letzte Karte kommt automatisch eine Runde weiter (Freilos)
         if (i + 1 >= this.roundCards.length) {
           this.nextRoundCards.push(this.roundCards[i]);
           this.roundCards = this.nextRoundCards;
@@ -4062,6 +3889,8 @@
         if (!winner) return;
         this.nextRoundCards.push(winner);
         this.matchIdx++;
+        if (this.roundCards.length === 2) App.reactCat('happy');
+        else if (Math.random() < 0.25) App.reactCat('click');
         this.renderMatch();
       },
 
@@ -4112,10 +3941,10 @@
     };
 
     /**
-     * 10. SPIEL 5: TIER-LIST & BLIND RANKING (S–D oder Blind Top 5)
+     * 10. SPIEL 5: TIER-LIST & BLIND RANKING
      */
     const RankingGame = {
-      mode: 'tier', // 'tier' | 'blind'
+      mode: 'tier',
       tiers: ['S', 'A', 'B', 'C', 'D'],
       tierColors: { S: '#C8553D', A: '#D99B26', B: '#3D6B59', C: '#325A8C', D: '#6E685C' },
       selectedDecks: new Set(),
@@ -4194,6 +4023,8 @@
         if (!card) return;
         this.tierData[t].push(card);
         this.cursor++;
+        if (t === 'S') App.reactCat('happy');
+        else if (Math.random() < 0.25) App.reactCat('click');
         this.render();
       },
 
@@ -4211,6 +4042,8 @@
         if (!card) return;
         this.blindSlots[slotIdx] = card;
         this.cursor++;
+        if (slotIdx === 0) App.reactCat('happy');
+        else if (Math.random() < 0.25) App.reactCat('click');
         this.render();
       },
 
@@ -4253,6 +4086,7 @@
           }
         } else {
           curWrap.classList.add('hidden');
+          App.reactCat('happy');
         }
 
         if (this.mode === 'tier') {
@@ -4289,7 +4123,7 @@
     };
 
     /**
-     * 11. SPIEL 6: 3ER-WAHL (KISS / MARRY / KILL + 10 Kategorien)
+     * 11. SPIEL 6: 3ER-WAHL
      */
     const KMKGame = {
       baseCategories: [
@@ -4348,20 +4182,6 @@
         return enabled.length ? enabled : this.getAllCategories();
       },
 
-      saveCustomCategories() {
-        localStorage.setItem('tischrunde_kmk_custom', JSON.stringify(this.customCategories));
-        this.updateCustomCount();
-      },
-
-      updateCustomCount() {
-        const el = document.getElementById('kmk-custom-count');
-        if (el) el.textContent = this.customCategories.length;
-      },
-
-      getAllCategories() {
-        return [...this.baseCategories, ...this.customCategories];
-      },
-
       onOpen() {
         this.renderChips();
         this.updateCategoryTitle();
@@ -4415,11 +4235,12 @@
       },
 
       assign(cardIdx, roleIdx) {
-        // Wenn die Rolle schon bei einer anderen Karte vergeben ist, Klick ignorieren
         const alreadyAssignedElsewhere = this.assigned.some((r, i) => i !== cardIdx && r === roleIdx);
         if (alreadyAssignedElsewhere) return;
 
         this.assigned[cardIdx] = this.assigned[cardIdx] === roleIdx ? null : roleIdx;
+        if (this.assigned.every(v => v !== null)) App.reactCat('happy');
+        else if (Math.random() < 0.25) App.reactCat('click');
         this.renderGrid();
       },
 
@@ -4503,7 +4324,6 @@
       }
     };
 
-    // Starten sobald alles geladen ist
     window.addEventListener('DOMContentLoaded', () => App.init());
   </script>
 </body>
