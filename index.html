@@ -143,6 +143,8 @@
     .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .min-h-screen { min-height: 100vh; }
+    .min-h-\[44px\] { min-height: 44px; }
+    .min-w-\[44px\] { min-width: 44px; }
     .min-h-\[140px\] { min-height: 140px; }
     .min-w-\[200px\] { min-width: 200px; }
     .min-w-\[680px\] { min-width: 680px; }
@@ -605,6 +607,84 @@
       opacity: 0.55;
     }
 
+    /* Sprechblase aus der Header-Katze */
+    @keyframes bubblePopIn {
+      from { opacity: 0; transform: translate(-50%, -6px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .cat-speech-bubble {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 400px);
+      z-index: 45;
+      background-color: var(--card);
+      animation: bubblePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.dark .cat-speech-bubble {
+      background-color: #2B231C;
+    }
+    .cat-speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: var(--card);
+      border-top: 2px solid var(--line);
+      border-left: 2px solid var(--line);
+    }
+    html.dark .cat-speech-bubble::before {
+      background: #2B231C;
+      border-color: #43372C;
+    }
+
+    /* Farbraster-Markierungen (Ziel, 3x3-Rahmen, Tipp) */
+    .col-cell-secret {
+      box-shadow: 0 0 0 2px #FFFDF8, 0 0 0 4px #1F1E1A, 0 0 12px rgba(255,255,255,0.65);
+      z-index: 25;
+      transform: scale(1.12);
+    }
+    .col-cell-guess {
+      box-shadow: 0 0 0 2px #D99B26, 0 0 0 4px #1F1E1A, 0 0 12px rgba(217,155,38,0.75);
+      z-index: 25;
+      transform: scale(1.12);
+    }
+    .col-cell-frame {
+      box-shadow: inset 0 0 0 2px rgba(255,253,248,0.92), 0 0 0 1px rgba(31,30,26,0.55);
+      z-index: 12;
+    }
+    .col-marker-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .cat-speech-bubble::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: var(--card);
+      border-top: 2px solid var(--line);
+      border-left: 2px solid var(--line);
+    }
+    html.dark .cat-speech-bubble::before {
+      background: #2B231C;
+      border-color: #43372C;
+    }
+
     .bracket-slot-box {
       display: flex;
       align-items: center;
@@ -744,6 +824,19 @@
     </div>
   </header>
 
+  <!-- Sprechblase aus der Katze für kurze Spielregeln -->
+  <div id="cat-speech-bubble" class="hidden cat-speech-bubble border-2 border-line rounded-2xl p-4 shadow-2xl">
+    <div class="flex items-center gap-3">
+      <div class="flex-1 min-w-0 space-y-1">
+        <div id="cat-speech-title" class="text-[11px] uppercase tracking-wider font-bold text-terracotta">Spielregel</div>
+        <p id="cat-speech-text" class="text-sm text-ink leading-snug"></p>
+      </div>
+      <button type="button" onclick="App.hideCatBubble()" class="btn-press min-w-[44px] h-10 px-3.5 rounded-xl bg-paper border border-line text-xs font-bold flex items-center justify-center shrink-0" aria-label="Sprechblase schließen">
+        OK
+      </button>
+    </div>
+  </div>
+
   <!-- =========================================================
        MAIN VIEWS
   ========================================================== -->
@@ -751,29 +844,14 @@
 
     <!-- HOME -->
     <section id="view-home" class="space-y-4">
+      <!-- Gruppe 1: Spiele mit Deck -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <button onclick="App.openGame('wavelength')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="flex items-start justify-between gap-2">
-            <div class="font-serif text-xl sm:text-2xl font-bold">Spektrum</div>
-            <svg viewBox="0 0 24 24" class="w-6 h-6 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg>
-          </div>
-          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Halbkreis & Hinweise</div>
-        </button>
-
         <button onclick="App.openGame('whoami')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
           <div class="flex items-start justify-between gap-2">
             <div class="font-serif text-xl sm:text-2xl font-bold">Wer bin ich?</div>
             <svg viewBox="0 0 24 24" class="w-6 h-6 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" opacity="0.35"/></svg>
           </div>
           <div id="home-whoami-count" class="text-[11px] text-muted font-semibold">0 Deck(s) · 0 Karten</div>
-        </button>
-
-        <button onclick="App.openGame('color')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="flex items-start justify-between gap-2">
-            <div class="font-serif text-xl sm:text-2xl font-bold">Farbe raten</div>
-            <svg viewBox="0 0 24 24" class="w-6 h-6 text-cobalt shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.4"/></svg>
-          </div>
-          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">16×30 Farbraster</div>
         </button>
 
         <button onclick="App.openGame('ko')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
@@ -800,12 +878,104 @@
           <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Kiss / Marry / Kill</div>
         </button>
       </div>
+
+      <!-- Divider ohne Titel -->
+      <div class="border-t border-line my-2"></div>
+
+      <!-- Gruppe 2: Allgemeine Spiele ohne Deck -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <button onclick="App.openGame('wavelength')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Spektrum</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Halbkreis & Hinweise</div>
+        </button>
+
+        <button onclick="App.openGame('color')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Farbe raten</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-cobalt shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.4"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">16×30 Farbraster</div>
+        </button>
+
+        <button onclick="DuelGames.open('rather')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Wer würde eher?</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="11" r="2.5"/><path d="M4 19c0-2.5 2.2-4 5-4s5 1.5 5 4"/><path d="M14 19c.2-1.8 1.7-3 3.5-3s3.3 1.2 3.5 3"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">2-Spieler-Wahl</div>
+        </button>
+
+        <button onclick="DuelGames.open('estimate')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Schätzduell</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M16 8h4v4"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Zahlen schätzen</div>
+        </button>
+
+        <button onclick="DuelGames.open('two')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">2 Wahrheiten, 1 Lüge</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-cobalt shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Lüge finden</div>
+        </button>
+
+        <button onclick="DuelGames.open('taboo')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Tabu-Duell</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 12h8"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Ohne Tabuwörter</div>
+        </button>
+
+        <button onclick="DuelGames.open('choice')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Entweder oder</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16"/><path d="M5 8h14"/><path d="M7 8l-2 6h4l-2-6z"/><path d="M17 8l-2 6h4l-2-6z"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Zwei Optionen</div>
+        </button>
+
+        <button onclick="DuelGames.open('bluff')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Bluff-Duell</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-cobalt shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Antwort erfinden</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- DUELL-SAMMLUNG -->
+    <section id="view-duels" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 id="duel-title" class="font-serif text-2xl font-bold">Duell</h2>
+          <button type="button" onclick="App.toggleGameHelp(DuelGames.currentKey)" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-card border border-line text-base font-bold flex items-center justify-center shadow-sm shrink-0" aria-label="Spielregel anzeigen">?</button>
+        </div>
+      </div>
+      <div class="bg-card border-2 border-line rounded-3xl p-5 sm:p-6 shadow-tactile space-y-5">
+        <div id="duel-prompt" class="duel-prompt font-serif text-2xl font-bold text-center"></div>
+        <div id="duel-extra" class="text-sm text-muted text-center"></div>
+        <div id="duel-reveal" class="hidden bg-paper border border-line rounded-2xl p-4 text-ink text-center font-semibold"></div>
+        <div class="flex flex-wrap gap-2 max-w-xl mx-auto w-full">
+          <button id="duel-reveal-btn" class="btn-press px-4 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold flex-1" onclick="DuelGames.reveal()">Auflösen</button>
+          <button id="duel-next-btn" class="btn-press px-4 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold flex-1" onclick="DuelGames.next()">Andere Frage</button>
+        </div>
+      </div>
     </section>
 
     <!-- SPIEL 1: SPEKTRUM -->
     <section id="view-wavelength" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-serif text-2xl font-bold">Spektrum</h2>
+        <div class="flex items-center gap-2">
+          <h2 class="font-serif text-2xl font-bold">Spektrum</h2>
+          <button type="button" onclick="App.toggleGameHelp('wavelength')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-card border border-line text-base font-bold flex items-center justify-center shadow-sm shrink-0" aria-label="Spielregel für Spektrum anzeigen">?</button>
+        </div>
         <div class="flex items-center gap-2">
           <button onclick="Wavelength.openCustomModal()" class="btn-press px-3.5 py-2 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm">
             Eigene (<span id="wl-custom-count">0</span>)
@@ -869,6 +1039,7 @@
         <div class="flex-1 min-w-[200px] space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
+            <button type="button" onclick="App.toggleGameHelp('whoami')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-paper border border-line text-base font-bold flex items-center justify-center shrink-0" aria-label="Spielregel für Wer bin ich anzeigen">?</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -920,6 +1091,7 @@
     <section id="view-color" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
+          <button type="button" onclick="App.toggleGameHelp('color')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-card border border-line text-base font-bold flex items-center justify-center shadow-sm shrink-0" aria-label="Spielregel für Farbe raten anzeigen">?</button>
           <button id="col-mode-free" onclick="ColorGame.setMode('free')" class="btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold">
             Frei wählen
           </button>
@@ -987,7 +1159,10 @@
     <section id="view-ko" class="hidden space-y-4">
       <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-serif text-2xl font-bold">K.O.-Turnier</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif text-2xl font-bold">K.O.-Turnier</h2>
+            <button type="button" onclick="App.toggleGameHelp('ko')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-paper border border-line text-base font-bold flex items-center justify-center shadow-sm shrink-0" aria-label="Spielregel für K.O.-Turnier anzeigen">?</button>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="ko-size" onchange="KOGame.start()" class="px-3 py-2 rounded-xl bg-paper border border-line text-xs font-semibold">
               <option value="8">8 Karten</option>
@@ -1048,6 +1223,7 @@
       <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
+            <button type="button" onclick="App.toggleGameHelp('ranking')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-paper border border-line text-base font-bold flex items-center justify-center shadow-sm shrink-0" aria-label="Spielregel für Ranking anzeigen">?</button>
             <button id="rk-mode-tier" onclick="RankingGame.setMode('tier')" class="btn-press px-3.5 py-2 rounded-xl bg-ink text-paper text-xs font-bold">
               Tier-List (S–D)
             </button>
@@ -1105,7 +1281,10 @@
     <section id="view-kmk" class="hidden space-y-4">
       <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-serif text-2xl font-bold">3er-Wahl</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif text-2xl font-bold">3er-Wahl</h2>
+            <button type="button" onclick="App.toggleGameHelp('kmk')" class="btn-press min-w-[44px] min-h-[44px] rounded-xl bg-paper border border-line text-base font-bold flex items-center justify-center shadow-sm shrink-0" aria-label="Spielregel für 3er-Wahl anzeigen">?</button>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="KMKGame.openCategoriesModal()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
               Kategorien (<span id="kmk-custom-count">0</span>)
@@ -1464,6 +1643,21 @@
       _catTimer: null,
       _catIdleTimer: null,
       _lastCatAnim: '',
+      _activeHelpKey: '',
+      gameGuides: {
+        wavelength: { title: 'Spektrum', text: 'Eine Person gibt einen Hinweis zum versteckten Zielbereich. Drehe den Zeiger mit Finger oder Slider und löse auf.' },
+        whoami: { title: 'Wer bin ich?', text: 'Stellt Ja/Nein-Fragen und klappt unpassende Karten herunter. Mit „Gegner wählen“ legst du eure geheime Karte fest.' },
+        color: { title: 'Farbe raten', text: 'Wähle ein geheimes Feld (frei oder per 4er-Karte), gib einen Hinweis und lass den Tipp im Raster auflösen.' },
+        ko: { title: 'K.O.-Turnier', text: 'Stimmt im Duell ab, wer zur Frage passt. Der Gewinner rückt im Turnierbaum eine Runde vor.' },
+        ranking: { title: 'Ranking', text: 'Sortiere jede Karte passend zur Frage in S–D ein oder lege sie blind auf die Plätze 1–5.' },
+        kmk: { title: '3er-Wahl', text: 'Verteile die drei angezeigten Rollen eindeutig auf die drei Karten – jede Rolle darf nur einmal vergeben werden.' },
+        rather: { title: 'Wer würde eher?', text: 'Lest die Frage vor, entscheidet euch beide und löst gemeinsam auf.' },
+        estimate: { title: 'Schätzduell', text: 'Schätzt beide die Zahl im Kopf oder laut, bevor ihr die Lösung aufdeckt.' },
+        two: { title: '2 Wahrheiten, 1 Lüge', text: 'Eine Person erzählt zwei echte und eine erfundene Sache; die andere Person rät die Lüge.' },
+        taboo: { title: 'Tabu-Duell', text: 'Erkläre den Begriff, ohne die Tabuwörter zu benutzen.' },
+        choice: { title: 'Entweder oder', text: 'Wählt beide eure Option und begründet kurz eure Entscheidung.' },
+        bluff: { title: 'Bluff-Duell', text: 'Erfindet überzeugende Antworten oder erratet die echte Bedeutung.' }
+      },
 
       async init() {
         try {
@@ -1508,6 +1702,16 @@
       },
 
       goHome() {
+        this.hideCatBubble();
+        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('view-home').classList.remove('hidden');
+        document.getElementById('btn-home').classList.add('hidden');
+        WhoAmI.updateHomeCount();
+        this.reactCat('nav');
+      },
+
+      openGame(gameId) {
+        this.hideCatBubble();
         document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
         document.getElementById('view-home').classList.remove('hidden');
         document.getElementById('btn-home').classList.add('hidden');
@@ -1597,6 +1801,30 @@
         this._catTimer = setTimeout(() => {
           cat.classList.remove(...allClasses);
         }, duration);
+      },
+
+      toggleGameHelp(key) {
+        const bubble = document.getElementById('cat-speech-bubble');
+        if (!bubble) return;
+        const isOpen = !bubble.classList.contains('hidden');
+        if (isOpen && this._activeHelpKey === key) {
+          this.hideCatBubble();
+          return;
+        }
+        const guide = this.gameGuides[key] || { title: 'Spielregel', text: 'Viel Spaß bei der Runde!' };
+        this._activeHelpKey = key;
+        const titleEl = document.getElementById('cat-speech-title');
+        const textEl = document.getElementById('cat-speech-text');
+        if (titleEl) titleEl.textContent = guide.title;
+        if (textEl) textEl.textContent = guide.text;
+        bubble.classList.remove('hidden');
+        this.reactCat('peek');
+      },
+
+      hideCatBubble() {
+        const bubble = document.getElementById('cat-speech-bubble');
+        if (bubble) bubble.classList.add('hidden');
+        this._activeHelpKey = '';
       }
     };
 
@@ -3423,25 +3651,25 @@
             let ring = '';
             let marker = '';
             if (this.phase === 'pick' && isSecret) {
-              ring = 'ring-2 ring-white z-10 scale-110';
-              marker = '●';
+              ring = 'col-cell-secret';
+              marker = `<span class="col-marker-badge bg-ink text-paper">●</span>`;
             } else if (this.phase === 'guess' && isGuess) {
-              ring = 'ring-2 ring-white z-10 scale-110';
-              marker = '▲';
+              ring = 'col-cell-guess';
+              marker = `<span class="col-marker-badge bg-ink text-paper">▲</span>`;
             } else if (this.phase === 'reveal') {
               if (isSecret) {
-                ring = 'ring-2 ring-white z-20 scale-110';
-                marker = '×';
+                ring = 'col-cell-secret';
+                marker = `<span class="col-marker-badge bg-terracotta text-white">✕</span>`;
               } else if (isGuess) {
-                ring = 'ring-2 ring-black z-20 scale-110';
-                marker = '▲';
+                ring = 'col-cell-guess';
+                marker = `<span class="col-marker-badge bg-ink text-white">▲</span>`;
               } else if (inFrame) {
-                ring = 'ring-1 ring-white/85 z-10';
+                ring = 'col-cell-frame';
               }
             }
 
             html += `<button type="button" onclick="ColorGame.selectCell(${r}, ${c})"
-              class="aspect-square rounded-[2px] flex items-center justify-center text-[9px] font-bold text-white drop-shadow transition-transform ${ring}"
+              class="aspect-square rounded-[2px] flex items-center justify-center transition-transform ${ring}"
               style="background:${bg}">${marker}</button>`;
           }
           html += `<div class="text-[8px] sm:text-[9px] font-mono text-paper/80 flex items-center justify-center font-bold">${this.rowLabels[r]}</div>`;
@@ -4240,7 +4468,6 @@
 
         this.assigned[cardIdx] = this.assigned[cardIdx] === roleIdx ? null : roleIdx;
         if (this.assigned.every(v => v !== null)) App.reactCat('happy');
-        else if (Math.random() < 0.25) App.reactCat('click');
         this.renderGrid();
       },
 
@@ -4321,6 +4548,113 @@
             </div>
           `;
         }).join('');
+      }
+    };
+
+    /**
+     * 12. DUELL-SPIELE (Ohne Deck, ohne Rundenzähler, ohne Diskussionsimpulse)
+     */
+    const DuelGames = {
+      currentKey: 'rather',
+      currentItem: null,
+      revealed: false,
+      decks: {
+        rather: {
+          title: 'Wer würde eher?',
+          nextLabel: 'Andere Frage',
+          revealLabel: 'Auflösen',
+          items: [
+            { prompt: 'Wer würde eher eine 10-Stunden-Zugfahrt ohne Kopfhörer überstehen?', reveal: 'Spieler 1 oder Spieler 2' },
+            { prompt: 'Wer würde eher aus Versehen den falschen Chat anschreiben?', reveal: 'Spieler 1 oder Spieler 2' },
+            { prompt: 'Wer würde eher ein Rezept komplett frei Schnauze umbauen?', reveal: 'Spieler 1 oder Spieler 2' },
+            { prompt: 'Wer würde eher den Weg nach Hause finden, wenn der Akku leer ist?', reveal: 'Spieler 1 oder Spieler 2' }
+          ]
+        },
+        estimate: {
+          title: 'Schätzduell',
+          nextLabel: 'Andere Frage',
+          revealLabel: 'Lösung zeigen',
+          items: [
+            { prompt: 'Wie viele Knochen hat ein erwachsener Mensch?', reveal: '206 Knochen' },
+            { prompt: 'Wie viele Minuten hat ein Tag?', reveal: '1.440 Minuten' },
+            { prompt: 'Wie hoch ist der Eiffelturm ungefähr in Metern?', reveal: 'Ca. 330 Meter' },
+            { prompt: 'Wie viele Planeten hat unser Sonnensystem?', reveal: '8 Planeten' }
+          ]
+        },
+        two: {
+          title: '2 Wahrheiten, 1 Lüge',
+          nextLabel: 'Anderes Thema',
+          revealLabel: 'Lüge aufdecken',
+          items: [
+            { prompt: 'Eine Person nennt 2 Wahrheiten und 1 Lüge.', reveal: 'Die Lüge ist aufgedeckt' },
+            { prompt: 'Aus dem letzten Urlaub: 2 echte Momente, 1 erfundener.', reveal: 'Die Lüge ist aufgedeckt' },
+            { prompt: 'Über Kindheit & Schule: 2 Fakten, 1 Bluff.', reveal: 'Die Lüge ist aufgedeckt' }
+          ]
+        },
+        taboo: {
+          title: 'Tabu-Duell',
+          nextLabel: 'Anderes Thema',
+          revealLabel: 'Tabuwörter zeigen',
+          items: [
+            { prompt: 'Erkläre: Kühlschrank', reveal: 'Kalt · Essen · Tür · Strom' },
+            { prompt: 'Erkläre: Sonnenbrand', reveal: 'Rot · Sonne · Haut · Creme' },
+            { prompt: 'Erkläre: Flughafen', reveal: 'Flugzeug · Koffer · Gate · Pass' },
+            { prompt: 'Erkläre: Wecker', reveal: 'Morgen · Klingeln · Bett · Zeit' }
+          ]
+        },
+        choice: {
+          title: 'Entweder oder',
+          nextLabel: 'Andere Frage',
+          revealLabel: 'Festlegen',
+          items: [
+            { prompt: 'Nie wieder Kaffee oder nie wieder Pizza?', reveal: 'Beide wählen gleichzeitig' },
+            { prompt: 'Nur noch Sommer oder nur noch Winter?', reveal: 'Beide wählen gleichzeitig' },
+            { prompt: 'Fliegen können oder unsichtbar sein?', reveal: 'Beide wählen gleichzeitig' },
+            { prompt: 'Zeitreise in die Vergangenheit oder in die Zukunft?', reveal: 'Beide wählen gleichzeitig' }
+          ]
+        },
+        bluff: {
+          title: 'Bluff-Duell',
+          nextLabel: 'Anderes Thema',
+          revealLabel: 'Auflösung zeigen',
+          items: [
+            { prompt: 'Was ist ein „Quagga“?', reveal: 'Ausgestorbene Zebra-Unterart' },
+            { prompt: 'Was bedeutet „Petrichor“?', reveal: 'Geruch von Regen auf trockener Erde' },
+            { prompt: 'Was ist ein „Aglet“?', reveal: 'Plastik- oder Metallspitze am Schnürsenkel' }
+          ]
+        }
+      },
+
+      open(key) {
+        this.currentKey = this.decks[key] ? key : 'rather';
+        App.openGame('duels');
+        this.next();
+      },
+
+      next() {
+        const deck = this.decks[this.currentKey];
+        const items = deck.items;
+        let pick = items[Math.floor(Math.random() * items.length)];
+        if (items.length > 1 && this.currentItem && pick.prompt === this.currentItem.prompt) {
+          pick = items[(items.indexOf(pick) + 1) % items.length];
+        }
+        this.currentItem = pick;
+        this.revealed = false;
+
+        document.getElementById('duel-title').textContent = deck.title;
+        document.getElementById('duel-prompt').textContent = pick.prompt;
+        document.getElementById('duel-extra').textContent = '';
+        document.getElementById('duel-reveal').textContent = pick.reveal;
+        document.getElementById('duel-reveal').classList.add('hidden');
+        document.getElementById('duel-reveal-btn').textContent = deck.revealLabel;
+        document.getElementById('duel-next-btn').textContent = deck.nextLabel;
+      },
+
+      reveal() {
+        if (!this.currentItem) return;
+        this.revealed = !this.revealed;
+        document.getElementById('duel-reveal').classList.toggle('hidden', !this.revealed);
+        if (this.revealed) App.reactCat('happy');
       }
     };
 
