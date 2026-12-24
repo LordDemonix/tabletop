@@ -120,8 +120,14 @@
     .w-6 { width: 1.5rem; }
     .w-7 { width: 1.75rem; }
     .w-9 { width: 2.25rem; }
+    .w-11 { width: 2.75rem; }
     .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
     .w-24 { width: 6rem; }
+    .w-40 { width: 10rem; }
+    .w-44 { width: 11rem; }
+    .w-48 { width: 12rem; }
     .h-auto { height: auto; }
     .h-full { height: 100%; }
     .h-6 { height: 1.5rem; }
@@ -131,6 +137,11 @@
     .h-14 { height: 3.5rem; }
     .h-16 { height: 4rem; }
     .h-\[92vh\] { height: 92vh; }
+    .shrink-0 { flex-shrink: 0; }
+    .content-start { align-content: start; }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .min-h-screen { min-height: 100vh; }
     .min-h-\[140px\] { min-height: 140px; }
     .min-w-\[200px\] { min-width: 200px; }
@@ -341,7 +352,7 @@
 
     /* Wer-bin-ich Klappkarten-Animation */
     .flip-card-inner {
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease;
       transform-origin: bottom center;
     }
     .flip-card.is-down .flip-card-inner {
@@ -363,41 +374,120 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #CFC4B0; border-radius: 999px; }
 
-    /* Dark Mode Theme */
+    /* Dark Mode Theme – Cozy Espresso / Warm Walnut */
     html.dark body {
-      background-color: #161513;
-      background-image: radial-gradient(rgba(244, 239, 230, 0.04) 1px, transparent 0);
-      color: #F2ECE1;
+      background-color: #1B1612;
+      background-image: radial-gradient(rgba(235, 214, 184, 0.045) 1px, transparent 0);
+      color: #F2E8D8;
     }
     html.dark header {
-      background-color: rgba(22, 21, 19, 0.92);
-      border-color: #312E28;
+      background-color: rgba(27, 22, 18, 0.92);
+      border-color: #3A3027;
     }
     html.dark .bg-paper,
     html.dark .bg-paper\/90,
     html.dark .bg-paper\/60 {
-      background-color: #201E1A !important;
+      background-color: #241D17 !important;
     }
     html.dark .bg-card {
-      background-color: #262420 !important;
+      background-color: #2B231C !important;
     }
     html.dark .text-ink {
-      color: #F2ECE1 !important;
+      color: #F2E8D8 !important;
     }
     html.dark .text-muted {
-      color: #A8A092 !important;
+      color: #B4A28E !important;
     }
     html.dark .border-line,
     html.dark .border-line\/70 {
-      border-color: #3A362F !important;
+      border-color: #43372C !important;
     }
     html.dark .shadow-tactile {
-      box-shadow: 0 4px 0 #11100E, 0 8px 20px rgba(0,0,0,0.35) !important;
+      box-shadow: 0 4px 0 #120E0B, 0 8px 22px rgba(0,0,0,0.38) !important;
     }
     html.dark select,
     html.dark input[type="text"],
     html.dark input[type="url"] {
-      color: #F2ECE1;
+      color: #F2E8D8;
+    }
+    html.dark .header-cat-fill {
+      fill: #1B1612;
+    }
+    html.dark .bracket-conn-out,
+    html.dark .bracket-conn-in,
+    html.dark .bracket-conn-vert {
+      background-color: #4A3C30;
+    }
+
+    /* Animierter Sonne / Mond Theme-Button */
+    .theme-toggle-btn {
+      width: 38px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .theme-icon-wrap {
+      width: 20px;
+      height: 20px;
+      position: relative;
+      display: block;
+    }
+    .theme-sun, .theme-moon {
+      position: absolute;
+      inset: 0;
+      width: 20px;
+      height: 20px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+    }
+    /* Im Light Mode: Mond zeigen (zum Wechseln in Dark) */
+    .theme-sun { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+    .theme-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+    /* Im Dark Mode: Sonne zeigen (zum Wechseln in Light) */
+    html.dark .theme-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+    html.dark .theme-moon { opacity: 0; transform: rotate(90deg) scale(0.4); }
+
+    /* Sanfte Übergangs- & Spiel-Animationen */
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tileRise {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    main > section:not(.hidden) {
+      animation: viewFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #view-home .grid > button {
+      animation: tileRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    #view-home .grid > button:nth-child(1) { animation-delay: 0.02s; }
+    #view-home .grid > button:nth-child(2) { animation-delay: 0.06s; }
+    #view-home .grid > button:nth-child(3) { animation-delay: 0.10s; }
+    #view-home .grid > button:nth-child(4) { animation-delay: 0.14s; }
+    #view-home .grid > button:nth-child(5) { animation-delay: 0.18s; }
+    #view-home .grid > button:nth-child(6) { animation-delay: 0.22s; }
+    @media (hover: hover) {
+      #view-home .grid > button:hover {
+        transform: translateY(-2px);
+      }
+    }
+    #ko-arena > button,
+    #rk-current-card img,
+    #ko-winner-card img {
+      animation: cardPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #wl-result-badge:not(:empty) {
+      animation: cardPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     /* Toast Animation */
@@ -550,8 +640,19 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="btn-theme" onclick="App.toggleTheme()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Theme wechseln">
-          Dark
+        <button id="btn-theme" onclick="App.toggleTheme()" class="btn-press theme-toggle-btn bg-card border border-line shadow-sm" title="Theme wechseln" aria-label="Theme wechseln">
+          <span class="theme-icon-wrap" aria-hidden="true">
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4.5" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+            </svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+            </svg>
+          </span>
+        </button>
+        <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Decks & Fotos verwalten">
+          Decks & Fotos
         </button>
         <label class="btn-press cursor-pointer px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold shadow-sm" title="Backup importieren">
           Import
@@ -571,35 +672,53 @@
 
     <!-- HOME -->
     <section id="view-home" class="space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <button onclick="App.openGame('wavelength')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="font-serif text-2xl font-bold">Spektrum</div>
-          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Halbkreis & Hinweise</div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <button onclick="App.openGame('wavelength')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Spektrum</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Halbkreis & Hinweise</div>
         </button>
 
-        <button onclick="App.openGame('whoami')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="font-serif text-2xl font-bold">Wer bin ich?</div>
-          <div id="home-whoami-count" class="text-xs text-muted font-semibold">0 Deck(s) · 0 Karten</div>
+        <button onclick="App.openGame('whoami')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Wer bin ich?</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5" opacity="0.35"/></svg>
+          </div>
+          <div id="home-whoami-count" class="text-[11px] text-muted font-semibold">0 Deck(s) · 0 Karten</div>
         </button>
 
-        <button onclick="App.openGame('color')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="font-serif text-2xl font-bold">Farbe raten</div>
-          <div class="text-xs text-muted font-semibold uppercase tracking-wider">16×30 Farbraster</div>
+        <button onclick="App.openGame('color')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Farbe raten</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-cobalt shrink-0" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.4"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">16×30 Farbraster</div>
         </button>
 
-        <button onclick="App.openGame('ko')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="font-serif text-2xl font-bold">K.O.-Turnier</div>
-          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Duelle & Fragen</div>
+        <button onclick="App.openGame('ko')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">K.O.-Turnier</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h5v12H4"/><path d="M9 12h6"/><path d="M15 9h5v6h-5"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Duelle & Fragen</div>
         </button>
 
-        <button onclick="App.openGame('ranking')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="font-serif text-2xl font-bold">Ranking</div>
-          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Tier-List & Blind Top 5</div>
+        <button onclick="App.openGame('ranking')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">Ranking</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Tier-List & Blind Top 5</div>
         </button>
 
-        <button onclick="App.openGame('kmk')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
-          <div class="font-serif text-2xl font-bold">3er-Wahl</div>
-          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Kiss / Marry / Kill</div>
+        <button onclick="App.openGame('kmk')" class="btn-press bg-card border-2 border-line rounded-3xl p-5 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-serif text-xl sm:text-2xl font-bold">3er-Wahl</div>
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-cobalt shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="5" height="12" rx="1"/><rect x="9.5" y="4" width="5" height="14" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/></svg>
+          </div>
+          <div class="text-[11px] text-muted font-semibold uppercase tracking-wider">Kiss / Marry / Kill</div>
         </button>
       </div>
     </section>
@@ -671,9 +790,6 @@
         <div class="flex-1 min-w-[200px] space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <select id="wi-deck-select" onchange="WhoAmI.switchDeck(this.value)" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm font-semibold"></select>
-            <button onclick="WhoAmI.openDeckManager()" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-sm font-semibold shadow-sm">
-              Decks & Fotos
-            </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -938,7 +1054,7 @@
           <div id="kmk-category-title" class="font-serif text-xl sm:text-2xl font-bold"></div>
           <div class="text-xs text-muted">Ordne jeder Karte genau eine Rolle zu</div>
         </div>
-        <div id="kmk-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        <div id="kmk-grid" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
       </div>
     </section>
 
@@ -1052,7 +1168,7 @@
           </div>
         </div>
 
-        <div id="wi-mgr-list" class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
+        <div id="wi-mgr-list" class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 content-start" style="grid-auto-rows: max-content;"></div>
       </div>
 
       <!-- Crop-Editor -->
@@ -1296,7 +1412,7 @@
         this.theme = mode === 'dark' ? 'dark' : 'light';
         document.documentElement.classList.toggle('dark', this.theme === 'dark');
         const btn = document.getElementById('btn-theme');
-        if (btn) btn.textContent = this.theme === 'dark' ? 'Light' : 'Dark';
+        if (btn) btn.title = this.theme === 'dark' ? 'Zu Light Mode wechseln' : 'Zu Dark Mode wechseln';
         try {
           localStorage.setItem('tischrunde_theme', this.theme);
         } catch (e) {}
@@ -2006,6 +2122,41 @@
         this.bindManagerDropAndPaste();
       },
 
+      openDeckManager() {
+        this.selectMode = false;
+        this.selectedGroupIds.clear();
+        this.updateSelectUi();
+        document.getElementById('wi-new-deck-bar')?.classList.add('hidden');
+        document.getElementById('wi-crop-view')?.classList.add('hidden');
+        document.getElementById('wi-mgr-overview')?.classList.remove('hidden');
+        this.renderSelect();
+        this.renderManager();
+        document.getElementById('modal-deck')?.classList.remove('hidden');
+      },
+
+      toggleSelectMode() {
+        this.selectMode = !this.selectMode;
+        if (!this.selectMode) this.selectedGroupIds.clear();
+        this.updateSelectUi();
+        this.renderManager();
+      },
+
+      updateSelectUi() {
+        const modeBtn = document.getElementById('wi-select-mode-btn');
+        const delBtn = document.getElementById('wi-delete-selected-btn');
+        const cntEl = document.getElementById('wi-selected-count');
+        if (modeBtn) {
+          modeBtn.textContent = this.selectMode ? 'Abbrechen' : 'Auswählen';
+          modeBtn.className = this.selectMode
+            ? 'btn-press px-3.5 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold'
+            : 'btn-press px-3.5 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
+        }
+        if (delBtn && cntEl) {
+          cntEl.textContent = this.selectedGroupIds.size;
+          delBtn.classList.toggle('hidden', !this.selectMode || this.selectedGroupIds.size === 0);
+        }
+      },
+
       async loadDecks() {
         this.decks = await DB.getAllDecks();
         if (this.decks.length === 0) {
@@ -2078,7 +2229,12 @@
         }
         if (this.downSet.has(cardId)) this.downSet.delete(cardId);
         else this.downSet.add(cardId);
-        this.renderBoard();
+        const cardEl = document.querySelector(`#wi-board [data-card-id="${cardId}"]`);
+        if (cardEl) {
+          cardEl.classList.toggle('is-down', this.downSet.has(cardId));
+        } else {
+          this.renderBoard();
+        }
       },
 
       togglePickOpponentMode() {
@@ -2198,50 +2354,11 @@
 
       resetBoard() {
         this.downSet.clear();
-        this.renderBoard();
-      },
-
-      openDeckManager() {
-        document.getElementById('modal-deck').classList.remove('hidden');
-        document.getElementById('wi-mgr-overview').classList.remove('hidden');
-        document.getElementById('wi-crop-view').classList.add('hidden');
-        document.getElementById('wi-new-deck-bar').classList.add('hidden');
-        this.selectMode = false;
-        this.selectedGroupIds.clear();
-        this.updateSelectUi();
-        this.renderSelect();
-        this.renderManager();
-      },
-
-      closeDeckManager() {
-        document.getElementById('modal-deck').classList.add('hidden');
-        this.selectMode = false;
-        this.selectedGroupIds.clear();
-        this.renderSelect();
-        this.renderBoard();
-        this.updateHomeCount();
-      },
-
-      toggleSelectMode() {
-        this.selectMode = !this.selectMode;
-        if (!this.selectMode) this.selectedGroupIds.clear();
-        this.updateSelectUi();
-        this.renderManager();
-      },
-
-      updateSelectUi() {
-        const modeBtn = document.getElementById('wi-select-mode-btn');
-        const delBtn = document.getElementById('wi-delete-selected-btn');
-        const cntEl = document.getElementById('wi-selected-count');
-        if (modeBtn) {
-          modeBtn.textContent = this.selectMode ? 'Abbrechen' : 'Auswählen';
-          modeBtn.className = this.selectMode
-            ? 'btn-press px-3 py-1.5 rounded-xl bg-ink text-paper text-xs font-bold'
-            : 'btn-press px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-bold';
-        }
-        if (delBtn && cntEl) {
-          cntEl.textContent = this.selectedGroupIds.size;
-          delBtn.classList.toggle('hidden', !this.selectMode || this.selectedGroupIds.size === 0);
+        const cards = document.querySelectorAll('#wi-board .flip-card');
+        if (cards.length > 0) {
+          cards.forEach(el => el.classList.remove('is-down'));
+        } else {
+          this.renderBoard();
         }
       },
 
@@ -2903,7 +3020,7 @@
           const isSelected = this.boardSelectMode && this.boardSelectedCardIds.has(c.id);
           const isOpponent = this.pickOpponentMode && this.opponentCardId === c.id;
           return `
-            <div onclick="WhoAmI.toggleCard('${c.id}')" class="flip-card cursor-pointer ${isDown ? 'is-down' : ''}">
+            <div data-card-id="${c.id}" onclick="WhoAmI.toggleCard('${c.id}')" class="flip-card cursor-pointer ${isDown ? 'is-down' : ''}">
               <div class="flip-card-inner bg-card border-2 ${(isSelected || isOpponent) ? 'border-terracotta ring-2 ring-terracotta/50' : (this.pickOpponentMode ? 'border-cobalt/30' : 'border-line')} rounded-2xl overflow-hidden shadow-tactile flex flex-col relative">
                 <div class="aspect-square bg-paper flex items-center justify-center overflow-hidden">
                   ${c.img
@@ -4127,7 +4244,7 @@
             tierBtns.classList.remove('hidden');
             blindHint?.classList.add('hidden');
             tierBtns.innerHTML = this.tiers.map(t => `
-              <button type="button" onclick="RankingGame.placeTier('${t}')" style="background:${this.tierColors[t]}" class="btn-press w-11 h-9 rounded-xl text-white font-serif text-base font-bold shadow-sm">${t}</button>
+              <button type="button" onclick="RankingGame.placeTier('${t}')" style="background:${this.tierColors[t]}" class="btn-press w-11 h-9 rounded-xl text-white font-serif text-base font-bold shadow-sm shrink-0">${t}</button>
             `).join('');
           } else {
             tierBtns.classList.add('hidden');
