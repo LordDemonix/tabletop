@@ -3365,6 +3365,120 @@
         return String(100000 + (arr[0] % 900000));
       },
 
+      async compressImageDataUrl(dataUrl, maxDim = 900, quality = 0.72) {
+        if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return dataUrl;
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      },
+
+      async packDeckForShare(deck) {
+        const groups = new Map();
+        for (const c of (deck.cards || [])) {
+          const gid = c.groupId || c.id;
+          if (!groups.has(gid)) {
+            groups.set(gid, {
+              groupId: gid,
+              rawOriginal: c.originalImg || c.img,
+              crops: []
+            });
+          }
+          groups.get(gid).crops.push({
+            id: c.id,
+            name: c.name || '',
+            cropNorm: c.cropNorm || null
+          });
+        }
+        const packedGroups = [];
+        for (const g of groups.values()) {
+          const originalImg = await this.compressImageDataUrl(g.rawOriginal, 900, 0.72);
+          packedGroups.push({
+            groupId: g.groupId,
+            originalImg,
+            crops: g.crops
+          });
+        }
+        return {
+          v: 2,
+          name: deck.name,
+          groups: packedGroups
+        };
+      },
+
+      async cropFromNormalized(src, cropNorm) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            const outSize = 420;
+            const canvas = document.createElement('canvas');
+            canvas.width = outSize;
+            canvas.height = outSize;
+            const ctx = canvas.getContext('2d');
+            if (cropNorm && typeof cropNorm.size === 'number') {
+              const minDim = Math.min(w, h) || 1;
+              const sSize = Math.max(1, cropNorm.size * minDim);
+              const sx = Math.max(0, Math.min(w - sSize, cropNorm.x * w));
+              const sy = Math.max(0, Math.min(h - sSize, cropNorm.y * h));
+              ctx.drawImage(img, sx, sy, sSize, sSize, 0, 0, outSize, outSize);
+            } else {
+              const s = Math.min(w, h);
+              const sx = (w - s) / 2;
+              const sy = (h - s) / 2;
+              ctx.drawImage(img, sx, sy, s, s, 0, 0, outSize, outSize);
+            }
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = () => resolve(src);
+          img.src = src;
+        });
+      },
+
+      async unpackSharedDeck(d, fallbackId) {
+        if (d && Array.isArray(d.groups)) {
+          const cards = [];
+          for (const g of d.groups) {
+            const originalImg = g.originalImg || '';
+            const crops = Array.isArray(g.crops) ? g.crops : [{ id: `c-${Date.now()}`, name: '', cropNorm: null }];
+            for (const cr of crops) {
+              const img = await this.cropFromNormalized(originalImg, cr.cropNorm);
+              cards.push({
+                id: cr.id || `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                groupId: g.groupId || cr.id,
+                name: cr.name || '',
+                img,
+                originalImg,
+                cropNorm: cr.cropNorm || null
+              });
+            }
+          }
+          return {
+            id: fallbackId,
+            name: d.name || 'Geteiltes Deck',
+            cards
+          };
+        }
+        return {
+          id: fallbackId,
+          name: d.name || 'Geteiltes Deck',
+          cards: Array.isArray(d.cards) ? d.cards : []
+        };
+      },
+
       async shareCurrentDeck() {
         const deck = WhoAmI.getCurrentDeck();
         if (!deck || !deck.cards || deck.cards.length === 0) {
@@ -3377,24 +3491,14 @@
         }
 
         try {
-          App.toast('Verschlüssele & lade hoch…');
+          App.toast('Komprimiere & verschlüssele…');
           const code = this.generateCode();
           const id = await this.hashId(code);
           const salt = crypto.getRandomValues(new Uint8Array(16));
           const iv = crypto.getRandomValues(new Uint8Array(12));
           const key = await this.deriveKey(code, salt);
 
-          const cleanDeck = {
-            name: deck.name,
-            cards: deck.cards.map(c => ({
-              id: c.id,
-              groupId: c.groupId || c.id,
-              name: c.name || '',
-              img: c.img,
-              originalImg: c.originalImg || c.img,
-              cropNorm: c.cropNorm || null
-            }))
-          };
+          const cleanDeck = await this.packDeckForShare(deck);
 
           const plaintext = new TextEncoder().encode(JSON.stringify(cleanDeck));
           const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
@@ -3439,25 +3543,18 @@
         }
 
         try {
-          App.toast(`Verschlüssele ${decks.length} Deck(s)…`);
+          App.toast(`Komprimiere ${decks.length} Deck(s)…`);
           const code = this.generateCode();
           const id = await this.hashId(code);
           const salt = crypto.getRandomValues(new Uint8Array(16));
           const iv = crypto.getRandomValues(new Uint8Array(12));
           const key = await this.deriveKey(code, salt);
 
-          const cleanDecks = decks.map(deck => ({
-            name: deck.name,
-            cards: deck.cards.map(c => ({
-              id: c.id,
-              groupId: c.groupId || c.id,
-              name: c.name || '',
-              img: c.img,
-              originalImg: c.originalImg || c.img,
-              cropNorm: c.cropNorm || null
-            }))
-          }));
-          const totalCards = cleanDecks.reduce((sum, d) => sum + d.cards.length, 0);
+          const cleanDecks = [];
+          for (const deck of decks) {
+            cleanDecks.push(await this.packDeckForShare(deck));
+          }
+          const totalCards = decks.reduce((sum, d) => sum + d.cards.length, 0);
 
           const plaintext = new TextEncoder().encode(JSON.stringify({
             type: 'multi',
@@ -3558,17 +3655,14 @@
           const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
           const sharedData = JSON.parse(new TextDecoder().decode(plainBuf));
 
-          const incomingDecks = (sharedData && sharedData.type === 'multi' && Array.isArray(sharedData.decks))
-            ? sharedData.decks.map((d, i) => ({
-                id: `deck-shared-${Date.now()}-${i}`,
-                name: d.name || 'Geteiltes Deck',
-                cards: Array.isArray(d.cards) ? d.cards : []
-              }))
-            : [{
-                id: 'deck-shared-' + Date.now(),
-                name: sharedData.name || 'Geteiltes Deck',
-                cards: Array.isArray(sharedData.cards) ? sharedData.cards : []
-              }];
+          const incomingDecks = [];
+          if (sharedData && sharedData.type === 'multi' && Array.isArray(sharedData.decks)) {
+            for (let i = 0; i < sharedData.decks.length; i++) {
+              incomingDecks.push(await this.unpackSharedDeck(sharedData.decks[i], `deck-shared-${Date.now()}-${i}`));
+            }
+          } else {
+            incomingDecks.push(await this.unpackSharedDeck(sharedData, 'deck-shared-' + Date.now()));
+          }
 
           this.closeReceiveModal();
           await App.openImportConfirm({ decks: incomingDecks }, 'receive');
