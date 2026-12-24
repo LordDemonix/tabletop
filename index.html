@@ -408,6 +408,73 @@
     .toast-anim {
       animation: toastIn 0.22s ease-out forwards;
     }
+    /* Dezente Outline-Tieranimationen (Header-Katze) */
+    @keyframes catTailSwing {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(9deg); }
+    }
+    @keyframes catBlink {
+      0%, 91%, 100% { transform: scaleY(1); }
+      94.5% { transform: scaleY(0.1); }
+    }
+    .header-cat-wrap {
+      position: absolute;
+      bottom: -21px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 58px;
+      pointer-events: none;
+      z-index: 35;
+    }
+    .header-cat-fill {
+      fill: var(--paper);
+    }
+    html.dark .header-cat-fill {
+      fill: #161513;
+    }
+    .cat-tail-dangle {
+      transform-origin: 48px 39px;
+      animation: catTailSwing 3.2s ease-in-out infinite;
+    }
+    .cat-eyes-blink {
+      transform-origin: 34px 19px;
+      animation: catBlink 4.8s ease-in-out infinite;
+    }
+    .bracket-slot-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 6px 0;
+    }
+    .bracket-conn-out {
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      width: 12px;
+      height: 1px;
+      background-color: var(--line);
+    }
+    .bracket-conn-in {
+      position: absolute;
+      left: -12px;
+      top: 50%;
+      width: 12px;
+      height: 1px;
+      background-color: var(--line);
+    }
+    .bracket-conn-vert {
+      position: absolute;
+      right: -12px;
+      width: 1px;
+      background-color: var(--line);
+    }
+    html.dark .bracket-conn-out,
+    html.dark .bracket-conn-in,
+    html.dark .bracket-conn-vert {
+      background-color: #3A362F;
+    }
 
     /* Touch-friendly Range Slider */
     input[type="range"].dial-slider {
@@ -440,12 +507,46 @@
        TOP BAR / NAVIGATION
   ========================================================== -->
   <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-line safe-px">
-    <div class="max-w-5xl mx-auto h-14 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto h-14 flex items-center justify-between gap-3 relative">
       <div class="flex items-center gap-3">
         <button id="btn-home" onclick="App.goHome()" class="hidden btn-press px-3 py-1.5 rounded-xl bg-card border border-line text-sm font-semibold flex items-center gap-1.5 shadow-sm">
           <span>←</span>
           <span>Zurück</span>
         </button>
+      </div>
+
+      <!-- Sitzende Outline-Katze auf der unteren Header-Kante (Pfoten & Schwanz hängen über den Rand) -->
+      <div id="header-cat" class="header-cat-wrap text-muted" aria-hidden="true">
+        <svg viewBox="0 0 76 68" width="64" height="58" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" overflow="visible">
+          <!-- Hängender, leicht pendelnder Schwanz -->
+          <g class="cat-tail-dangle">
+            <path d="M48 39 C56 41 59 50 55 58 C53 62 50 64 52 66" />
+          </g>
+          <!-- Körper (mit Hintergrundfüllung, damit die Border-Linie sauber verdeckt wird) -->
+          <path class="header-cat-fill" d="M21 41 C19 31 24 23 34 23 C44 23 49 31 48 41 Z" />
+          <!-- Kopf & spitze Ohren -->
+          <path class="header-cat-fill" d="M23 21 L22 9 L30 14.5 C32.5 13.7 35.5 13.7 38 14.5 L46 9 L45 21 C45 26 40 29.5 34 29.5 C28 29.5 23 26 23 21 Z" />
+          <!-- Innenohren -->
+          <path d="M24.8 17.5 L24.5 12.6 L28.4 15.2" stroke-width="1.3" opacity="0.6" />
+          <path d="M43.2 17.5 L43.5 12.6 L39.6 15.2" stroke-width="1.3" opacity="0.6" />
+          <!-- Blinzelnde Augen -->
+          <g class="cat-eyes-blink">
+            <circle cx="29.5" cy="19.5" r="1.4" fill="currentColor" stroke="none" />
+            <circle cx="38.5" cy="19.5" r="1.4" fill="currentColor" stroke="none" />
+          </g>
+          <!-- Nase & Schnäuzchen -->
+          <path d="M33 22 L34 23 L35 22" stroke-width="1.5" />
+          <path d="M31.3 24 C32.4 25 33.4 24.4 34 23.4 C34.6 24.4 35.6 25 36.7 24" stroke-width="1.4" />
+          <!-- Schnurrhaare -->
+          <path d="M18.5 19.5 L23.5 20.5 M18 22.5 L23.5 22" stroke-width="1.2" opacity="0.7" />
+          <path d="M49.5 19.5 L44.5 20.5 M50 22.5 L44.5 22" stroke-width="1.2" opacity="0.7" />
+          <!-- Pfoten, die über die untere Header-Kante hängen -->
+          <path class="header-cat-fill" d="M24.5 39 C24.5 44.5 24.8 48 27.8 48 C30.8 48 31.2 44.5 31 39" />
+          <path class="header-cat-fill" d="M37 39 C36.8 44.5 37.2 48 40.2 48 C43.2 48 43.5 44.5 43.5 39" />
+          <!-- Zehenstriche -->
+          <path d="M26.8 46.2 L26.8 47.6 M28.8 46.2 L28.8 47.6" stroke-width="1.1" opacity="0.7" />
+          <path d="M39.2 46.2 L39.2 47.6 M41.2 46.2 L41.2 47.6" stroke-width="1.1" opacity="0.7" />
+        </svg>
       </div>
 
       <div class="flex items-center gap-2">
@@ -484,6 +585,21 @@
         <button onclick="App.openGame('color')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
           <div class="font-serif text-2xl font-bold">Farbe raten</div>
           <div class="text-xs text-muted font-semibold uppercase tracking-wider">16×30 Farbraster</div>
+        </button>
+
+        <button onclick="App.openGame('ko')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="font-serif text-2xl font-bold">K.O.-Turnier</div>
+          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Duelle & Fragen</div>
+        </button>
+
+        <button onclick="App.openGame('ranking')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="font-serif text-2xl font-bold">Ranking</div>
+          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Tier-List & Blind Top 5</div>
+        </button>
+
+        <button onclick="App.openGame('kmk')" class="btn-press bg-card border-2 border-line rounded-3xl p-6 text-left shadow-tactile flex flex-col justify-between min-h-[140px]">
+          <div class="font-serif text-2xl font-bold">3er-Wahl</div>
+          <div class="text-xs text-muted font-semibold uppercase tracking-wider">Kiss / Marry / Kill</div>
         </button>
       </div>
     </section>
@@ -672,6 +788,160 @@
       </div>
     </section>
 
+    <!-- SPIEL 4: K.O.-TURNIER -->
+    <section id="view-ko" class="hidden space-y-4">
+      <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-serif text-2xl font-bold">K.O.-Turnier</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ko-size" onchange="KOGame.start()" class="px-3 py-2 rounded-xl bg-paper border border-line text-xs font-semibold">
+              <option value="8">8 Karten</option>
+              <option value="16" selected>16 Karten</option>
+              <option value="0">Alle</option>
+            </select>
+            <button onclick="KOGame.openQuestionsModal()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Fragen (<span id="ko-custom-count">0</span>)
+            </button>
+            <button onclick="KOGame.nextQuestion()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Neue Frage
+            </button>
+            <button onclick="KOGame.start()" class="btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-xs font-bold">
+              Neu starten
+            </button>
+          </div>
+        </div>
+        <div class="space-y-1.5 pt-2 border-t border-line/70">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-muted font-bold">Decks auswählen</span>
+            <button onclick="KOGame.toggleAllDecks()" class="text-xs font-bold text-terracotta">Alle / Keine</button>
+          </div>
+          <div id="ko-deck-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="bg-card border-2 border-line rounded-3xl p-4 sm:p-6 shadow-tactile space-y-5">
+        <div class="text-center space-y-1">
+          <div id="ko-progress" class="text-[11px] uppercase tracking-wider text-muted font-bold"></div>
+          <div id="ko-question" class="font-serif text-xl sm:text-2xl font-bold"></div>
+        </div>
+
+        <div id="ko-arena" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto"></div>
+
+        <div id="ko-winner" class="hidden text-center space-y-4 py-2">
+          <div class="text-xs uppercase tracking-wider text-sage font-bold">Turniersieger</div>
+          <div id="ko-winner-card" class="w-48 aspect-square mx-auto rounded-3xl border-2 border-terracotta overflow-hidden shadow-tactile bg-paper"></div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button onclick="KOGame.nextQuestion(); KOGame.start();" class="btn-press px-5 py-2.5 rounded-xl bg-terracotta text-paper text-sm font-bold">
+              Nächste Frage & Start
+            </button>
+            <button onclick="KOGame.start()" class="btn-press px-4 py-2.5 rounded-xl bg-paper border border-line text-sm font-bold">
+              Gleiche Frage
+            </button>
+          </div>
+        </div>
+
+        <!-- Turnierbaum (Bracket View) -->
+        <div id="ko-bracket-wrap" class="hidden pt-4 border-t border-line/70 space-y-2">
+          <div class="text-[10px] uppercase tracking-wider text-muted font-bold">Turnierbaum</div>
+          <div id="ko-bracket" class="flex items-start gap-4 overflow-x-auto pb-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPIEL 5: TIER-LIST & BLIND RANKING -->
+    <section id="view-ranking" class="hidden space-y-4">
+      <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="rk-mode-tier" onclick="RankingGame.setMode('tier')" class="btn-press px-3.5 py-2 rounded-xl bg-ink text-paper text-xs font-bold">
+              Tier-List (S–D)
+            </button>
+            <button id="rk-mode-blind" onclick="RankingGame.setMode('blind')" class="btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Blind Ranking (1–5)
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="rk-size" onchange="RankingGame.start()" class="px-3 py-2 rounded-xl bg-paper border border-line text-xs font-semibold">
+              <option value="10">10 Karten</option>
+              <option value="15" selected>15 Karten</option>
+              <option value="20">20 Karten</option>
+              <option value="0">Alle</option>
+            </select>
+            <button onclick="KOGame.openQuestionsModal()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Fragen
+            </button>
+            <button onclick="RankingGame.nextQuestion()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Neue Frage
+            </button>
+            <button onclick="RankingGame.start()" class="btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-xs font-bold">
+              Neu starten
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-line/70">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-muted font-bold">Decks auswählen</span>
+            <button onclick="RankingGame.toggleAllDecks()" class="text-xs font-bold text-terracotta">Alle / Keine</button>
+          </div>
+          <div id="rk-deck-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Aktuelle Karte (Tier-List & Blind Ranking) -->
+      <div id="rk-current-wrap" class="bg-card border-2 border-line rounded-3xl p-4 sm:p-5 shadow-tactile flex flex-col items-center gap-3">
+        <div id="rk-question" class="font-serif text-lg sm:text-xl font-bold text-center"></div>
+        <div id="rk-progress" class="text-[11px] uppercase tracking-wider text-muted font-bold"></div>
+        <div class="flex items-center justify-center gap-4">
+          <div id="rk-tier-buttons" class="flex flex-col items-center justify-center gap-1.5"></div>
+          <div id="rk-current-card" class="w-40 aspect-square rounded-2xl border-2 border-line overflow-hidden bg-paper shadow-sm flex items-center justify-center"></div>
+        </div>
+        <div id="rk-blind-hint" class="hidden text-xs text-muted font-semibold">Tippe unten auf einen freien Platz (1–5)</div>
+      </div>
+
+      <!-- Tier-List Board -->
+      <div id="rk-tier-board" class="space-y-2"></div>
+
+      <!-- Blind Ranking Slots -->
+      <div id="rk-blind-board" class="hidden space-y-2 max-w-lg mx-auto"></div>
+    </section>
+
+    <!-- SPIEL 6: 3ER-WAHL (KISS / MARRY / KILL) -->
+    <section id="view-kmk" class="hidden space-y-4">
+      <div class="bg-card border-2 border-line rounded-3xl p-4 shadow-tactile space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-serif text-2xl font-bold">3er-Wahl</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="KMKGame.openCategoriesModal()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Kategorien (<span id="kmk-custom-count">0</span>)
+            </button>
+            <button onclick="KMKGame.nextCategory()" class="btn-press px-3 py-2 rounded-xl bg-paper border border-line text-xs font-bold">
+              Andere Kategorie
+            </button>
+            <button onclick="KMKGame.drawThree()" class="btn-press px-3.5 py-2 rounded-xl bg-terracotta text-paper text-xs font-bold">
+              Nächste 3
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-line/70">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider text-muted font-bold">Decks auswählen</span>
+            <button onclick="KMKGame.toggleAllDecks()" class="text-xs font-bold text-terracotta">Alle / Keine</button>
+          </div>
+          <div id="kmk-deck-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="bg-card border-2 border-line rounded-3xl p-4 sm:p-6 shadow-tactile space-y-4">
+        <div class="text-center">
+          <div id="kmk-category-title" class="font-serif text-xl sm:text-2xl font-bold"></div>
+          <div class="text-xs text-muted">Ordne jeder Karte genau eine Rolle zu</div>
+        </div>
+        <div id="kmk-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- =========================================================
@@ -692,6 +962,48 @@
           Paar hinzufügen
         </button>
         <div id="wl-custom-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: K.O.-TURNIER EIGENE FRAGEN
+  ========================================================== -->
+  <div id="modal-ko-questions" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold">Eigene K.O.-Fragen</h3>
+        <button onclick="KOGame.closeQuestionsModal()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <input id="ko-new-question" type="text" placeholder="z. B. Wer überlebt am längsten?" onkeydown="if(event.key==='Enter') KOGame.addCustomQuestion()" class="w-full px-3 py-2 rounded-xl bg-paper border border-line text-sm" />
+        <button onclick="KOGame.addCustomQuestion()" class="btn-press w-full py-2.5 rounded-xl bg-ink text-paper text-sm font-bold">
+          Frage hinzufügen
+        </button>
+        <div id="ko-custom-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: 3ER-WAHL EIGENE KATEGORIEN
+  ========================================================== -->
+  <div id="modal-kmk-categories" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border-2 border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold">Eigene 3er-Kategorien</h3>
+        <button onclick="KMKGame.closeCategoriesModal()" class="btn-press w-9 h-9 rounded-xl bg-paper border border-line font-bold">×</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <input id="kmk-new-1" type="text" placeholder="Rolle 1" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm" />
+          <input id="kmk-new-2" type="text" placeholder="Rolle 2" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm" />
+          <input id="kmk-new-3" type="text" placeholder="Rolle 3" class="px-3 py-2 rounded-xl bg-paper border border-line text-sm" />
+        </div>
+        <button onclick="KMKGame.addCustomCategory()" class="btn-press w-full py-2.5 rounded-xl bg-ink text-paper text-sm font-bold">
+          Kategorie hinzufügen
+        </button>
+        <div id="kmk-custom-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -975,6 +1287,9 @@
         Wavelength.init();
         await WhoAmI.init();
         ColorGame.init();
+        KOGame.init();
+        RankingGame.init();
+        KMKGame.init();
       },
 
       applyTheme(mode) {
@@ -1005,6 +1320,12 @@
 
         if (gameId === 'color') {
           setTimeout(() => ColorGame.resizeCanvas(), 30);
+        } else if (gameId === 'ko') {
+          KOGame.onOpen();
+        } else if (gameId === 'ranking') {
+          RankingGame.onOpen();
+        } else if (gameId === 'kmk') {
+          KMKGame.onOpen();
         }
       },
 
@@ -1055,16 +1376,105 @@
     const Backup = {
       pendingData: null,
 
+      // Komprimiert ein Data-URL-Bild dezent für kleinere .trbackup-Dateien
+      compressDataUrl(dataUrl, maxDim = 320, quality = 0.72) {
+        return new Promise((resolve) => {
+          if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+            resolve(dataUrl);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            try {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (!w || !h) {
+                resolve(dataUrl);
+                return;
+              }
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressed = canvas.toDataURL('image/jpeg', quality);
+              // Nur übernehmen, wenn es tatsächlich kleiner geworden ist
+              resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+            } catch (e) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      },
+
+      // Normalisiert ein Deck aus älteren oder neueren Backup-Versionen
+      normalizeDeck(deck, fallbackIdx = 0) {
+        const safeId = deck.id || `deck-legacy-${Date.now()}-${fallbackIdx}`;
+        const safeName = (typeof deck.name === 'string' && deck.name.trim()) ? deck.name.trim() : 'Importiertes Deck';
+        const rawCards = Array.isArray(deck.cards) ? deck.cards : [];
+        const cards = rawCards
+          .filter(c => c && typeof c === 'object')
+          .map((c, idx) => {
+            const cardId = c.id || `c-legacy-${Date.now()}-${fallbackIdx}-${idx}`;
+            return {
+              ...c,
+              id: cardId,
+              groupId: c.groupId || cardId,
+              name: typeof c.name === 'string' ? c.name : '',
+              img: c.img || null,
+              originalImg: c.originalImg || c.img || null,
+              cropNorm: c.cropNorm || null
+            };
+          });
+        return { ...deck, id: safeId, name: safeName, cards };
+      },
+
       async exportAll() {
         try {
+          App.toast('Komprimiere Bilder für Export…');
           const decks = await DB.getAllDecks();
+
+          // Alle Bilder dezent komprimieren, damit die Backup-Datei deutlich kleiner wird
+          const compressedDecks = [];
+          for (const deck of decks) {
+            const newCards = [];
+            for (const c of (Array.isArray(deck.cards) ? deck.cards : [])) {
+              const img = await this.compressDataUrl(c.img, 320, 0.72);
+              let originalImg = c.originalImg;
+              if (originalImg && originalImg !== c.img) {
+                originalImg = await this.compressDataUrl(originalImg, 900, 0.68);
+              } else {
+                originalImg = img;
+              }
+              newCards.push({
+                ...c,
+                img,
+                originalImg
+              });
+            }
+            compressedDecks.push({ ...deck, cards: newCards });
+          }
+
           const payload = {
             app: 'tischrunde',
-            schemaVersion: 2,
+            schemaVersion: 3,
             exportedAt: new Date().toISOString(),
             scores: App.scores,
             customWavelengthPairs: Wavelength.customPairs,
-            decks: decks
+            customKoQuestions: typeof KOGame !== 'undefined' && Array.isArray(KOGame.customQuestions) ? KOGame.customQuestions : undefined,
+            customKmkCategories: typeof KMKGame !== 'undefined' && Array.isArray(KMKGame.customCategories) ? KMKGame.customCategories : undefined,
+            decks: compressedDecks
           };
           const blob = new Blob([JSON.stringify(payload)], { type: 'application/octet-stream' });
           const url = URL.createObjectURL(blob);
@@ -1075,7 +1485,8 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          App.toast('Backup heruntergeladen!');
+          const sizeKb = Math.round(blob.size / 1024);
+          App.toast(`Backup heruntergeladen (${sizeKb >= 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB'})!`);
         } catch (err) {
           App.toast('Fehler beim Export');
         }
@@ -1088,12 +1499,21 @@
           const text = await file.text();
           const data = JSON.parse(text);
 
-          // Abwärtskompatibilität prüfen (v1 & v2)
-          if (!data || !Array.isArray(data.decks)) {
+          // Abwärtskompatibilität für v1, v2, v3 & alte Einzel-Deck-Formate
+          if (!data || typeof data !== 'object') {
             App.toast('Ungültige Backup-Datei');
             return;
           }
+          if (!Array.isArray(data.decks)) {
+            if (Array.isArray(data.cards)) {
+              data.decks = [{ id: data.id, name: data.name || 'Importiertes Deck', cards: data.cards }];
+            } else {
+              App.toast('Ungültige Backup-Datei');
+              return;
+            }
+          }
 
+          data.decks = data.decks.map((d, i) => this.normalizeDeck(d, i));
           this.pendingData = data;
           const existingDecks = await DB.getAllDecks();
           const existingTotalFaces = existingDecks.reduce((sum, d) => sum + (Array.isArray(d.cards) ? d.cards.length : 0), 0);
@@ -1102,6 +1522,11 @@
           const summaryEl = document.getElementById('import-diff-summary');
           const listEl = document.getElementById('import-diff-list');
           const subtitleEl = document.getElementById('import-confirm-subtitle');
+
+          if (!summaryEl || !listEl) {
+            await this.confirmPendingImport();
+            return;
+          }
 
           if (existingTotalFaces === 0) {
             if (subtitleEl) subtitleEl.textContent = 'Aktuell sind keine Faces gespeichert.';
@@ -1162,7 +1587,7 @@
             }
           }
 
-          document.getElementById('modal-import-confirm').classList.remove('hidden');
+          document.getElementById('modal-import-confirm')?.classList.remove('hidden');
         } catch (e) {
           App.toast('Konnte Datei nicht lesen');
         } finally {
@@ -1172,7 +1597,7 @@
 
       cancelPendingImport() {
         this.pendingData = null;
-        document.getElementById('modal-import-confirm').classList.add('hidden');
+        document.getElementById('modal-import-confirm')?.classList.add('hidden');
         const oldBox = document.getElementById('backup-confirm-box');
         if (oldBox) oldBox.classList.add('hidden');
       },
@@ -1194,9 +1619,18 @@
               await DB.saveDeck(deck);
             }
           }
+          // Optionale Felder nur überschreiben, wenn sie im Backup wirklich vorhanden sind
           if (Array.isArray(data.customWavelengthPairs)) {
             Wavelength.customPairs = data.customWavelengthPairs;
             Wavelength.saveCustomPairs();
+          }
+          if (Array.isArray(data.customKoQuestions) && typeof KOGame !== 'undefined') {
+            KOGame.customQuestions = data.customKoQuestions;
+            KOGame.saveCustomQuestions?.();
+          }
+          if (Array.isArray(data.customKmkCategories) && typeof KMKGame !== 'undefined') {
+            KMKGame.customCategories = data.customKmkCategories;
+            KMKGame.saveCustomCategories?.();
           }
           if (data.scores && typeof data.scores.p1 === 'number') {
             App.scores = data.scores;
@@ -3156,6 +3590,799 @@
         const list = this.prompts[this.mode];
         const pick = list[Math.floor(Math.random() * list.length)];
         document.getElementById('tg-prompt').textContent = this.mode === 'buchstabe' ? `Buchstabe: ${pick}` : pick;
+      }
+    };
+
+    /**
+     * HELFER FÜR DECK-MULTISELECT & SHUFFLE
+     */
+    const DeckPool = {
+      shuffle(arr) {
+        const out = [...arr];
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [out[i], out[j]] = [out[j], out[i]];
+        }
+        return out;
+      },
+      ensureSelected(selectedSet) {
+        const validIds = new Set(WhoAmI.decks.map(d => d.id));
+        for (const id of [...selectedSet]) {
+          if (!validIds.has(id)) selectedSet.delete(id);
+        }
+        if (selectedSet.size === 0) {
+          WhoAmI.decks.forEach(d => selectedSet.add(d.id));
+        }
+      },
+      getCards(selectedSet) {
+        this.ensureSelected(selectedSet);
+        const cards = [];
+        for (const d of WhoAmI.decks) {
+          if (selectedSet.has(d.id) && Array.isArray(d.cards)) {
+            for (const c of d.cards) {
+              if (c && c.img) cards.push({ ...c, deckName: d.name });
+            }
+          }
+        }
+        return cards;
+      },
+      renderChips(containerId, selectedSet, onToggleExpr) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        this.ensureSelected(selectedSet);
+        el.innerHTML = WhoAmI.decks.map(d => {
+          const active = selectedSet.has(d.id);
+          return `<button type="button" onclick="${onToggleExpr}('${d.id}')" class="btn-press px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${active ? 'bg-terracotta text-white border-terracotta shadow-sm' : 'bg-paper text-muted border-line'}">${d.name} (${d.cards.length})</button>`;
+        }).join('');
+      }
+    };
+
+    /**
+     * 9. SPIEL 4: K.O.-TURNIER (mit 20 vordefinierten & eigenen Fragen)
+     */
+    const KOGame = {
+      baseQuestions: [
+        'Wer überlebt am längsten in einer Zombie-Apokalypse?',
+        'Wen würdest du im Notfall um 3 Uhr nachts anrufen?',
+        'Wer ist der sympathischste Charakter?',
+        'Mit wem würdest du eine Woche Urlaub machen?',
+        'Wer hat die beste Story / Entwicklung?',
+        'Wer wäre der beste Mitbewohner?',
+        'Wen würdest du als Erstes auf eine einsame Insel mitnehmen?',
+        'Wer würde eine Reality-TV-Show gewinnen?',
+        'Wer ist heimlich der eigentliche Hauptcharakter?',
+        'Wer würde im Gefängnis am besten klarkommen?',
+        'Wer hätte den besten Podcast?',
+        'Wer ist am intelligentesten?',
+        'Wen würdest du als Bodyguard engagieren?',
+        'Wer kocht das beste Abendessen?',
+        'Wer würde bei „Schlag den Star“ abräumen?',
+        'Wer ist am lustigsten?',
+        'Wer würde eher ein großes Geheimnis ausplaudern?',
+        'Wer sieht am besten aus?',
+        'Mit wem würdest du am ehesten eine WG gründen?',
+        'Wer hat den ikonischsten Auftritt?'
+      ],
+      customQuestions: [],
+      disabledQuestions: [],
+      selectedDecks: new Set(),
+      questionIdx: 0,
+      roundCards: [],
+      nextRoundCards: [],
+      roundsHistory: [],
+      matchIdx: 0,
+      roundNum: 1,
+
+      init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('tischrunde_ko_custom') || '[]');
+          if (Array.isArray(saved)) this.customQuestions = saved;
+        } catch (e) {}
+        try {
+          const disabled = JSON.parse(localStorage.getItem('tischrunde_ko_disabled') || '[]');
+          if (Array.isArray(disabled)) this.disabledQuestions = disabled;
+        } catch (e) {}
+        this.updateCustomCount();
+      },
+
+      saveCustomQuestions() {
+        localStorage.setItem('tischrunde_ko_custom', JSON.stringify(this.customQuestions));
+        this.updateCustomCount();
+      },
+
+      saveDisabledQuestions() {
+        localStorage.setItem('tischrunde_ko_disabled', JSON.stringify(this.disabledQuestions));
+        this.updateCustomCount();
+      },
+
+      updateCustomCount() {
+        const el = document.getElementById('ko-custom-count');
+        if (el) el.textContent = `${this.getEnabledQuestions().length}/${this.getAllQuestions().length}`;
+      },
+
+      getAllQuestions() {
+        return [...this.customQuestions, ...this.baseQuestions];
+      },
+
+      getEnabledQuestions() {
+        const dis = new Set(this.disabledQuestions);
+        const enabled = this.getAllQuestions().filter(q => !dis.has(q));
+        return enabled.length ? enabled : this.getAllQuestions();
+      },
+
+      onOpen() {
+        this.renderChips();
+        if (!document.getElementById('ko-question').textContent) {
+          this.nextQuestion();
+        }
+        this.start();
+      },
+
+      renderChips() {
+        DeckPool.renderChips('ko-deck-chips', this.selectedDecks, 'KOGame.toggleDeck');
+      },
+
+      toggleDeck(id) {
+        if (this.selectedDecks.has(id)) {
+          if (this.selectedDecks.size > 1) this.selectedDecks.delete(id);
+        } else {
+          this.selectedDecks.add(id);
+        }
+        this.renderChips();
+        this.start();
+      },
+
+      toggleAllDecks() {
+        if (this.selectedDecks.size === WhoAmI.decks.length) {
+          this.selectedDecks.clear();
+          if (WhoAmI.decks[0]) this.selectedDecks.add(WhoAmI.decks[0].id);
+        } else {
+          WhoAmI.decks.forEach(d => this.selectedDecks.add(d.id));
+        }
+        this.renderChips();
+        this.start();
+      },
+
+      nextQuestion() {
+        const all = this.getEnabledQuestions();
+        if (!all.length) return;
+        this.questionIdx = (this.questionIdx + 1 + Math.floor(Math.random() * Math.max(1, all.length - 1))) % all.length;
+        document.getElementById('ko-question').textContent = all[this.questionIdx];
+      },
+
+      start() {
+        const size = Number(document.getElementById('ko-size').value) || 0;
+        let pool = DeckPool.shuffle(DeckPool.getCards(this.selectedDecks));
+        if (size > 0 && pool.length > size) pool = pool.slice(0, size);
+
+        const arena = document.getElementById('ko-arena');
+        const winnerBox = document.getElementById('ko-winner');
+        const bracketWrap = document.getElementById('ko-bracket-wrap');
+        arena.classList.remove('hidden');
+        winnerBox.classList.add('hidden');
+
+        if (pool.length < 2) {
+          document.getElementById('ko-progress').textContent = '';
+          arena.innerHTML = `<div class="col-span-full text-center text-sm text-muted py-6">Mindestens 2 Karten in den gewählten Decks nötig.</div>`;
+          bracketWrap?.classList.add('hidden');
+          return;
+        }
+        this.roundCards = pool;
+        this.nextRoundCards = [];
+        this.roundsHistory = [pool.slice()];
+        this.matchIdx = 0;
+        this.roundNum = 1;
+        this.renderMatch();
+      },
+
+      renderBracket() {
+        const wrap = document.getElementById('ko-bracket-wrap');
+        const el = document.getElementById('ko-bracket');
+        if (!wrap || !el) return;
+        if (!this.roundsHistory.length) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+
+        // Gesamte Baumstruktur vorab aus der initialen Kartenanzahl berechnen
+        const r0Len = this.roundsHistory[0].length;
+        const roundSizes = [];
+        let sz = r0Len;
+        while (sz > 1) {
+          roundSizes.push(sz);
+          sz = Math.ceil(sz / 2);
+        }
+
+        // Aktuellen Stand inkl. sofortigem Aufbau der nächsten Runde zusammenbauen
+        const filledRounds = roundSizes.map((_, rIdx) => this.roundsHistory[rIdx] ? this.roundsHistory[rIdx].slice() : []);
+        const activeR = this.roundNum - 1;
+        if (this.roundCards.length > 1 && this.nextRoundCards.length > 0) {
+          filledRounds[activeR + 1] = filledRounds[activeR + 1] || [];
+          for (let k = 0; k < this.nextRoundCards.length; k++) {
+            filledRounds[activeR + 1][k] = this.nextRoundCards[k];
+          }
+        }
+        const champion = this.roundCards.length === 1 ? this.roundCards[0] : null;
+
+        const baseMatchCount = Math.ceil(r0Len / 2);
+        const slotHeight = 64; // px pro Erstrunden-Duell für exakte vertikale Ausrichtung
+        const totalHeight = baseMatchCount * slotHeight;
+
+        const colHtml = roundSizes.map((rSize, rIdx) => {
+          const matchCount = Math.ceil(rSize / 2);
+          const isCurrentRound = rIdx === activeR && !champion;
+          const cards = filledRounds[rIdx] || [];
+          let rLabel = `Runde ${rIdx + 1}`;
+          if (rSize === 2) rLabel = 'Finale';
+          else if (rSize <= 4) rLabel = 'Halbfinale';
+          else if (rSize <= 8) rLabel = 'Viertelfinale';
+
+          const hPerMatch = totalHeight / matchCount;
+
+          const matchesHtml = Array.from({ length: matchCount }, (_, mIdx) => {
+            const a = cards[mIdx * 2] || null;
+            const b = cards[mIdx * 2 + 1] || null;
+            const isBye = rSize % 2 === 1 && mIdx === matchCount - 1;
+            const isActive = isCurrentRound && mIdx === this.matchIdx;
+            const nextWinner = filledRounds[rIdx + 1]?.[mIdx] || (rIdx === roundSizes.length - 1 ? champion : null);
+            const aWon = a && nextWinner && nextWinner.id === a.id;
+            const bWon = b && nextWinner && nextWinner.id === b.id;
+
+            const isTopOfPair = mIdx % 2 === 0;
+            const hasPair = rIdx < roundSizes.length - 1 && (isTopOfPair ? mIdx + 1 < matchCount : true);
+            const vertLine = hasPair && isTopOfPair
+              ? `<div class="bracket-conn-vert" style="top:50%;height:${hPerMatch}px;"></div>`
+              : '';
+
+            const slotImg = (card, lost) => card
+              ? `<img src="${card.img}" alt="" class="w-9 h-9 rounded-lg object-cover ${lost ? 'opacity-30' : ''}" />`
+              : `<div class="w-9 h-9 rounded-lg border border-dashed border-line bg-card/50 flex items-center justify-center text-[9px] text-muted">?</div>`;
+
+            return `
+              <div class="bracket-slot-box" style="height:${hPerMatch}px;">
+                ${rIdx > 0 ? `<div class="bracket-conn-in"></div>` : ''}
+                <div class="p-1.5 rounded-xl border-2 ${isActive ? 'border-terracotta ring-2 ring-terracotta/50 bg-terracotta/10' : 'border-line bg-paper'} flex items-center gap-1 relative z-10">
+                  ${slotImg(a, nextWinner && a && !aWon)}
+                  <span class="text-[9px] font-bold text-muted">vs</span>
+                  ${isBye
+                    ? `<div class="w-9 h-9 rounded-lg border border-dashed border-line flex items-center justify-center text-[9px] text-muted">Frei</div>`
+                    : slotImg(b, nextWinner && b && !bWon)}
+                </div>
+                <div class="bracket-conn-out"></div>
+                ${vertLine}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="flex flex-col shrink-0" style="width:110px;">
+              <div class="text-[10px] font-bold uppercase tracking-wider ${isCurrentRound ? 'text-terracotta' : 'text-muted'} text-center mb-2">${rLabel}</div>
+              <div class="flex flex-col" style="height:${totalHeight}px;">
+                ${matchesHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const winnerCol = `
+          <div class="flex flex-col shrink-0" style="width:78px;">
+            <div class="text-[10px] font-bold uppercase tracking-wider ${champion ? 'text-sage' : 'text-muted'} text-center mb-2">Sieger</div>
+            <div class="flex flex-col justify-center items-center" style="height:${totalHeight}px;">
+              <div class="bracket-slot-box w-full">
+                <div class="bracket-conn-in"></div>
+                <div class="p-1.5 rounded-2xl border-2 ${champion ? 'border-sage bg-paper' : 'border-dashed border-line bg-paper'} relative z-10">
+                  ${champion
+                    ? `<img src="${champion.img}" alt="" class="w-12 h-12 rounded-xl object-cover" />`
+                    : `<div class="w-12 h-12 rounded-xl flex items-center justify-center text-xs font-bold text-muted">?</div>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        el.innerHTML = `<div class="flex items-start" style="gap:24px;">${colHtml}${winnerCol}</div>`;
+      },
+
+      renderMatch() {
+        const arena = document.getElementById('ko-arena');
+        const winnerBox = document.getElementById('ko-winner');
+        const progressEl = document.getElementById('ko-progress');
+
+        if (this.roundCards.length === 1) {
+          arena.classList.add('hidden');
+          winnerBox.classList.remove('hidden');
+          progressEl.textContent = 'Beendet';
+          const w = this.roundCards[0];
+          document.getElementById('ko-winner-card').innerHTML = `<img src="${w.img}" alt="" class="w-full h-full object-cover" />`;
+          this.renderBracket();
+          return;
+        }
+
+        const i = this.matchIdx * 2;
+        if (i >= this.roundCards.length) {
+          this.roundCards = this.nextRoundCards;
+          this.nextRoundCards = [];
+          this.roundsHistory.push(this.roundCards.slice());
+          this.matchIdx = 0;
+          this.roundNum++;
+          this.renderMatch();
+          return;
+        }
+
+        // Ungerade Anzahl: letzte Karte kommt automatisch eine Runde weiter (Freilos)
+        if (i + 1 >= this.roundCards.length) {
+          this.nextRoundCards.push(this.roundCards[i]);
+          this.roundCards = this.nextRoundCards;
+          this.nextRoundCards = [];
+          this.roundsHistory.push(this.roundCards.slice());
+          this.matchIdx = 0;
+          this.roundNum++;
+          this.renderMatch();
+          return;
+        }
+
+        const totalMatches = Math.floor(this.roundCards.length / 2);
+        let roundLabel = `Runde ${this.roundNum}`;
+        if (this.roundCards.length === 2) roundLabel = 'Finale';
+        else if (this.roundCards.length <= 4) roundLabel = 'Halbfinale';
+        else if (this.roundCards.length <= 8) roundLabel = 'Viertelfinale';
+        progressEl.textContent = `${roundLabel} · Duell ${this.matchIdx + 1} / ${totalMatches}`;
+
+        const a = this.roundCards[i];
+        const b = this.roundCards[i + 1];
+        arena.innerHTML = [a, b].map((c, pick) => `
+          <button type="button" onclick="KOGame.choose(${pick})" class="btn-press bg-paper border-2 border-line hover:border-ink rounded-3xl overflow-hidden shadow-tactile aspect-square flex items-center justify-center">
+            <img src="${c.img}" alt="" class="w-full h-full object-cover" />
+          </button>
+        `).join('');
+        this.renderBracket();
+      },
+
+      choose(pick) {
+        const i = this.matchIdx * 2;
+        const winner = this.roundCards[i + pick];
+        if (!winner) return;
+        this.nextRoundCards.push(winner);
+        this.matchIdx++;
+        this.renderMatch();
+      },
+
+      openQuestionsModal() {
+        document.getElementById('modal-ko-questions').classList.remove('hidden');
+        this.renderCustomList();
+      },
+      closeQuestionsModal() {
+        document.getElementById('modal-ko-questions').classList.add('hidden');
+      },
+      addCustomQuestion() {
+        const inp = document.getElementById('ko-new-question');
+        const q = inp.value.trim();
+        if (!q) return;
+        if (!this.getAllQuestions().includes(q)) {
+          this.customQuestions.unshift(q);
+          this.saveCustomQuestions();
+        }
+        inp.value = '';
+        this.renderCustomList();
+        document.getElementById('ko-question').textContent = q;
+        const rkQ = document.getElementById('rk-question');
+        if (rkQ) rkQ.textContent = q;
+        App.toast('Frage gespeichert!');
+      },
+      toggleQuestion(q) {
+        const idx = this.disabledQuestions.indexOf(q);
+        if (idx === -1) this.disabledQuestions.push(q);
+        else this.disabledQuestions.splice(idx, 1);
+        this.saveDisabledQuestions();
+        this.renderCustomList();
+      },
+      renderCustomList() {
+        const el = document.getElementById('ko-custom-list');
+        const dis = new Set(this.disabledQuestions);
+        const all = this.getAllQuestions();
+        el.innerHTML = all.map((q) => {
+          const enabled = !dis.has(q);
+          const safeQ = q.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return `
+            <div class="flex items-center justify-between gap-2 bg-paper border border-line rounded-xl px-3 py-2 ${enabled ? '' : 'opacity-60'}">
+              <span class="text-sm font-semibold">${q}</span>
+              <button type="button" onclick="KOGame.toggleQuestion('${safeQ}')" class="btn-press px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${enabled ? 'bg-sage text-paper' : 'bg-card border border-line text-muted'}">${enabled ? 'An' : 'Aus'}</button>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    /**
+     * 10. SPIEL 5: TIER-LIST & BLIND RANKING (S–D oder Blind Top 5)
+     */
+    const RankingGame = {
+      mode: 'tier', // 'tier' | 'blind'
+      tiers: ['S', 'A', 'B', 'C', 'D'],
+      tierColors: { S: '#C8553D', A: '#D99B26', B: '#3D6B59', C: '#325A8C', D: '#6E685C' },
+      selectedDecks: new Set(),
+      questionIdx: 0,
+      queue: [],
+      cursor: 0,
+      tierData: { S: [], A: [], B: [], C: [], D: [] },
+      blindSlots: [null, null, null, null, null],
+
+      init() {},
+
+      nextQuestion() {
+        const all = KOGame.getEnabledQuestions();
+        if (!all.length) return;
+        this.questionIdx = (this.questionIdx + 1 + Math.floor(Math.random() * Math.max(1, all.length - 1))) % all.length;
+        const el = document.getElementById('rk-question');
+        if (el) el.textContent = all[this.questionIdx];
+      },
+
+      onOpen() {
+        this.renderChips();
+        const el = document.getElementById('rk-question');
+        if (el && !el.textContent) this.nextQuestion();
+        this.start();
+      },
+
+      setMode(m) {
+        this.mode = m;
+        document.getElementById('rk-mode-tier').className = m === 'tier'
+          ? 'btn-press px-3.5 py-2 rounded-xl bg-ink text-paper text-xs font-bold'
+          : 'btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-xs font-bold';
+        document.getElementById('rk-mode-blind').className = m === 'blind'
+          ? 'btn-press px-3.5 py-2 rounded-xl bg-ink text-paper text-xs font-bold'
+          : 'btn-press px-3.5 py-2 rounded-xl bg-paper border border-line text-xs font-bold';
+        document.getElementById('rk-size').classList.toggle('hidden', m === 'blind');
+        this.start();
+      },
+
+      renderChips() {
+        DeckPool.renderChips('rk-deck-chips', this.selectedDecks, 'RankingGame.toggleDeck');
+      },
+
+      toggleDeck(id) {
+        if (this.selectedDecks.has(id)) {
+          if (this.selectedDecks.size > 1) this.selectedDecks.delete(id);
+        } else {
+          this.selectedDecks.add(id);
+        }
+        this.renderChips();
+        this.start();
+      },
+
+      toggleAllDecks() {
+        if (this.selectedDecks.size === WhoAmI.decks.length) {
+          this.selectedDecks.clear();
+          if (WhoAmI.decks[0]) this.selectedDecks.add(WhoAmI.decks[0].id);
+        } else {
+          WhoAmI.decks.forEach(d => this.selectedDecks.add(d.id));
+        }
+        this.renderChips();
+        this.start();
+      },
+
+      start() {
+        const pool = DeckPool.shuffle(DeckPool.getCards(this.selectedDecks));
+        const limit = this.mode === 'blind' ? 5 : (Number(document.getElementById('rk-size').value) || 0);
+        this.queue = limit > 0 ? pool.slice(0, limit) : pool;
+        this.cursor = 0;
+        this.tierData = { S: [], A: [], B: [], C: [], D: [] };
+        this.blindSlots = [null, null, null, null, null];
+        this.render();
+      },
+
+      placeTier(t) {
+        const card = this.queue[this.cursor];
+        if (!card) return;
+        this.tierData[t].push(card);
+        this.cursor++;
+        this.render();
+      },
+
+      removeFromTier(t, idx) {
+        const [card] = this.tierData[t].splice(idx, 1);
+        if (card) {
+          this.queue.splice(this.cursor, 0, card);
+          this.render();
+        }
+      },
+
+      placeBlind(slotIdx) {
+        if (this.blindSlots[slotIdx] !== null) return;
+        const card = this.queue[this.cursor];
+        if (!card) return;
+        this.blindSlots[slotIdx] = card;
+        this.cursor++;
+        this.render();
+      },
+
+      render() {
+        const curCard = this.queue[this.cursor];
+        const curWrap = document.getElementById('rk-current-wrap');
+        const curCardEl = document.getElementById('rk-current-card');
+        const tierBtns = document.getElementById('rk-tier-buttons');
+        const blindHint = document.getElementById('rk-blind-hint');
+        const prog = document.getElementById('rk-progress');
+        const tierBoard = document.getElementById('rk-tier-board');
+        const blindBoard = document.getElementById('rk-blind-board');
+
+        if (!this.queue.length) {
+          curWrap.classList.remove('hidden');
+          prog.textContent = '';
+          curCardEl.innerHTML = `<span class="text-xs text-muted text-center px-2">Keine Karten in den gewählten Decks</span>`;
+          tierBtns.innerHTML = '';
+          tierBtns.classList.add('hidden');
+          blindHint?.classList.add('hidden');
+          tierBoard.innerHTML = '';
+          blindBoard.innerHTML = '';
+          return;
+        }
+
+        if (curCard) {
+          curWrap.classList.remove('hidden');
+          prog.textContent = `Karte ${this.cursor + 1} / ${this.queue.length}`;
+          curCardEl.innerHTML = `<img src="${curCard.img}" alt="" class="w-full h-full object-cover" />`;
+          if (this.mode === 'tier') {
+            tierBtns.classList.remove('hidden');
+            blindHint?.classList.add('hidden');
+            tierBtns.innerHTML = this.tiers.map(t => `
+              <button type="button" onclick="RankingGame.placeTier('${t}')" style="background:${this.tierColors[t]}" class="btn-press w-11 h-9 rounded-xl text-white font-serif text-base font-bold shadow-sm">${t}</button>
+            `).join('');
+          } else {
+            tierBtns.classList.add('hidden');
+            tierBtns.innerHTML = '';
+            blindHint?.classList.remove('hidden');
+          }
+        } else {
+          curWrap.classList.add('hidden');
+        }
+
+        if (this.mode === 'tier') {
+          tierBoard.classList.remove('hidden');
+          blindBoard.classList.add('hidden');
+          tierBoard.innerHTML = this.tiers.map(t => `
+            <div class="bg-card border border-line rounded-2xl p-2 flex items-center gap-2">
+              <div style="background:${this.tierColors[t]}" class="w-12 h-14 rounded-xl text-white font-serif text-xl font-bold flex items-center justify-center shrink-0">${t}</div>
+              <div class="flex flex-wrap gap-1.5 flex-1">
+                ${this.tierData[t].map((c, idx) => `
+                  <button type="button" onclick="RankingGame.removeFromTier('${t}', ${idx})" title="Zurücklegen" class="w-14 h-14 rounded-xl overflow-hidden border border-line bg-paper">
+                    <img src="${c.img}" alt="" class="w-full h-full object-cover" />
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+        } else {
+          tierBoard.classList.add('hidden');
+          blindBoard.classList.remove('hidden');
+          blindBoard.innerHTML = this.blindSlots.map((c, idx) => {
+            const filled = !!c;
+            return `
+              <button type="button" onclick="RankingGame.placeBlind(${idx})" ${filled ? 'disabled' : ''} class="w-full bg-card border-2 ${filled ? 'border-line' : 'border-dashed border-line hover:border-ink'} rounded-2xl p-2.5 flex items-center gap-3 text-left">
+                <div class="w-12 h-12 rounded-xl bg-paper border border-line font-serif text-xl font-bold flex items-center justify-center shrink-0">${idx + 1}.</div>
+                ${filled
+                  ? `<img src="${c.img}" alt="" class="w-16 h-16 rounded-xl object-cover border border-line" />`
+                  : `<span class="text-sm text-muted font-semibold">Hier festsetzen</span>`}
+              </button>
+            `;
+          }).join('');
+        }
+      }
+    };
+
+    /**
+     * 11. SPIEL 6: 3ER-WAHL (KISS / MARRY / KILL + 10 Kategorien)
+     */
+    const KMKGame = {
+      baseCategories: [
+        ['Kiss', 'Marry', 'Kill'],
+        ['Team', 'Neutral', 'Raus'],
+        ['Anrufen', 'Ignorieren', 'Blockieren'],
+        ['Urlaub', 'WG', 'Abstand'],
+        ['Retten', 'Mitlaufen', 'Zurücklassen'],
+        ['Beste Story', 'Okay', 'Überspringen'],
+        ['Heimlicher Favorit', 'Guter Sidekick', 'Nervig'],
+        ['Vertrauen', 'Vorsichtig', 'Misstrauen'],
+        ['Boss', 'Kollege', 'Kündigen'],
+        ['Buffen', 'Lassen', 'Nerfen']
+      ],
+      customCategories: [],
+      disabledCategories: [],
+      selectedDecks: new Set(),
+      catIdx: 0,
+      cards: [],
+      assigned: [null, null, null],
+
+      init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('tischrunde_kmk_custom') || '[]');
+          if (Array.isArray(saved)) this.customCategories = saved;
+        } catch (e) {}
+        try {
+          const disabled = JSON.parse(localStorage.getItem('tischrunde_kmk_disabled') || '[]');
+          if (Array.isArray(disabled)) this.disabledCategories = disabled;
+        } catch (e) {}
+        this.updateCustomCount();
+      },
+
+      saveCustomCategories() {
+        localStorage.setItem('tischrunde_kmk_custom', JSON.stringify(this.customCategories));
+        this.updateCustomCount();
+      },
+
+      saveDisabledCategories() {
+        localStorage.setItem('tischrunde_kmk_disabled', JSON.stringify(this.disabledCategories));
+        this.updateCustomCount();
+      },
+
+      updateCustomCount() {
+        const el = document.getElementById('kmk-custom-count');
+        if (el) el.textContent = `${this.getEnabledCategories().length}/${this.getAllCategories().length}`;
+      },
+
+      getAllCategories() {
+        return [...this.customCategories, ...this.baseCategories];
+      },
+
+      getEnabledCategories() {
+        const dis = new Set(this.disabledCategories);
+        const enabled = this.getAllCategories().filter(cat => !dis.has(cat.join('|')));
+        return enabled.length ? enabled : this.getAllCategories();
+      },
+
+      saveCustomCategories() {
+        localStorage.setItem('tischrunde_kmk_custom', JSON.stringify(this.customCategories));
+        this.updateCustomCount();
+      },
+
+      updateCustomCount() {
+        const el = document.getElementById('kmk-custom-count');
+        if (el) el.textContent = this.customCategories.length;
+      },
+
+      getAllCategories() {
+        return [...this.baseCategories, ...this.customCategories];
+      },
+
+      onOpen() {
+        this.renderChips();
+        this.updateCategoryTitle();
+        this.drawThree();
+      },
+
+      renderChips() {
+        DeckPool.renderChips('kmk-deck-chips', this.selectedDecks, 'KMKGame.toggleDeck');
+      },
+
+      toggleDeck(id) {
+        if (this.selectedDecks.has(id)) {
+          if (this.selectedDecks.size > 1) this.selectedDecks.delete(id);
+        } else {
+          this.selectedDecks.add(id);
+        }
+        this.renderChips();
+        this.drawThree();
+      },
+
+      toggleAllDecks() {
+        if (this.selectedDecks.size === WhoAmI.decks.length) {
+          this.selectedDecks.clear();
+          if (WhoAmI.decks[0]) this.selectedDecks.add(WhoAmI.decks[0].id);
+        } else {
+          WhoAmI.decks.forEach(d => this.selectedDecks.add(d.id));
+        }
+        this.renderChips();
+        this.drawThree();
+      },
+
+      updateCategoryTitle() {
+        const cats = this.getEnabledCategories();
+        const cat = cats[this.catIdx % cats.length] || ['Kiss', 'Marry', 'Kill'];
+        document.getElementById('kmk-category-title').textContent = cat.join(' · ');
+      },
+
+      nextCategory() {
+        const cats = this.getEnabledCategories();
+        this.catIdx = (this.catIdx + 1) % cats.length;
+        this.assigned = [null, null, null];
+        this.updateCategoryTitle();
+        this.renderGrid();
+      },
+
+      drawThree() {
+        const pool = DeckPool.shuffle(DeckPool.getCards(this.selectedDecks));
+        this.cards = pool.slice(0, 3);
+        this.assigned = [null, null, null];
+        this.renderGrid();
+      },
+
+      assign(cardIdx, roleIdx) {
+        // Wenn die Rolle schon bei einer anderen Karte vergeben ist, Klick ignorieren
+        const alreadyAssignedElsewhere = this.assigned.some((r, i) => i !== cardIdx && r === roleIdx);
+        if (alreadyAssignedElsewhere) return;
+
+        this.assigned[cardIdx] = this.assigned[cardIdx] === roleIdx ? null : roleIdx;
+        this.renderGrid();
+      },
+
+      renderGrid() {
+        const grid = document.getElementById('kmk-grid');
+        if (this.cards.length < 3) {
+          grid.innerHTML = `<div class="col-span-full text-center text-sm text-muted py-6">Mindestens 3 Karten in den gewählten Decks nötig.</div>`;
+          return;
+        }
+        const cats = this.getEnabledCategories();
+        const roles = cats[this.catIdx % cats.length] || ['Kiss', 'Marry', 'Kill'];
+        const roleColors = ['bg-cobalt text-paper', 'bg-sage text-paper', 'bg-terracotta text-paper'];
+
+        grid.innerHTML = this.cards.map((c, ci) => {
+          const pickedRole = this.assigned[ci];
+          return `
+            <div class="bg-paper border-2 border-line rounded-3xl p-3 space-y-3">
+              <div class="aspect-square rounded-2xl overflow-hidden border border-line bg-card">
+                <img src="${c.img}" alt="" class="w-full h-full object-cover" />
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${roles.map((r, ri) => `
+                  <button type="button" onclick="KMKGame.assign(${ci}, ${ri})" class="btn-press py-2 px-1 rounded-xl text-[11px] font-bold truncate border ${pickedRole === ri ? roleColors[ri] + ' border-transparent' : 'bg-card text-ink border-line'}">${r}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      openCategoriesModal() {
+        document.getElementById('modal-kmk-categories').classList.remove('hidden');
+        this.renderCustomList();
+      },
+      closeCategoriesModal() {
+        document.getElementById('modal-kmk-categories').classList.add('hidden');
+      },
+      addCustomCategory() {
+        const a = document.getElementById('kmk-new-1').value.trim();
+        const b = document.getElementById('kmk-new-2').value.trim();
+        const c = document.getElementById('kmk-new-3').value.trim();
+        if (!a || !b || !c) {
+          App.toast('Bitte alle 3 Rollen ausfüllen.');
+          return;
+        }
+        this.customCategories.unshift([a, b, c]);
+        this.saveCustomCategories();
+        document.getElementById('kmk-new-1').value = '';
+        document.getElementById('kmk-new-2').value = '';
+        document.getElementById('kmk-new-3').value = '';
+        this.catIdx = 0;
+        this.updateCategoryTitle();
+        this.renderCustomList();
+        this.renderGrid();
+        App.toast('Kategorie gespeichert!');
+      },
+      toggleCategory(key) {
+        const idx = this.disabledCategories.indexOf(key);
+        if (idx === -1) this.disabledCategories.push(key);
+        else this.disabledCategories.splice(idx, 1);
+        this.saveDisabledCategories();
+        this.updateCategoryTitle();
+        this.renderCustomList();
+        this.renderGrid();
+      },
+      renderCustomList() {
+        const el = document.getElementById('kmk-custom-list');
+        const dis = new Set(this.disabledCategories);
+        const all = this.getAllCategories();
+        el.innerHTML = all.map((cat) => {
+          const key = cat.join('|');
+          const enabled = !dis.has(key);
+          const safeKey = key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return `
+            <div class="flex items-center justify-between gap-2 bg-paper border border-line rounded-xl px-3 py-2 ${enabled ? '' : 'opacity-60'}">
+              <span class="text-sm font-semibold">${cat.join(' · ')}</span>
+              <button type="button" onclick="KMKGame.toggleCategory('${safeKey}')" class="btn-press px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${enabled ? 'bg-sage text-paper' : 'bg-card border border-line text-muted'}">${enabled ? 'An' : 'Aus'}</button>
+            </div>
+          `;
+        }).join('');
       }
     };
 
