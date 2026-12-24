@@ -513,12 +513,6 @@
       0%, 91%, 100% { transform: scaleY(1); }
       94.5% { transform: scaleY(0.1); }
     }
-    @keyframes catReactClick {
-      0% { transform: translateX(-50%) translateY(0) scale(1); }
-      35% { transform: translateX(-50%) translateY(-5px) scale(1.08) rotate(-3deg); }
-      70% { transform: translateX(-50%) translateY(1px) scale(0.98) rotate(2deg); }
-      100% { transform: translateX(-50%) translateY(0) scale(1); }
-    }
     @keyframes catReactHappy {
       0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
       25% { transform: translateX(-50%) translateY(-7px) scale(1.1) rotate(-4deg); }
@@ -557,9 +551,6 @@
       cursor: pointer;
       z-index: 35;
     }
-    .header-cat-wrap.is-react-click {
-      animation: catReactClick 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
     .header-cat-wrap.is-react-happy {
       animation: catReactHappy 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -579,10 +570,6 @@
     .header-cat-wrap.is-react-peek .cat-ear-left {
       transform-origin: 27px 17px;
       animation: catEarTwitch 0.45s ease-in-out;
-    }
-    .header-cat-wrap.is-react-click .cat-ear-right {
-      transform-origin: 41px 17px;
-      animation: catEarTwitch 0.4s ease-in-out;
     }
     .header-cat-fill {
       fill: var(--paper);
@@ -1683,7 +1670,12 @@
         KOGame.init();
         RankingGame.init();
         KMKGame.init();
-        this.bindCatAmbientReactions();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            this.reactCat('nav');
+          }
+        });
       },
 
       applyTheme(mode) {
@@ -1707,19 +1699,10 @@
         document.getElementById('view-home').classList.remove('hidden');
         document.getElementById('btn-home').classList.add('hidden');
         WhoAmI.updateHomeCount();
-        this.reactCat('nav');
       },
 
       openGame(gameId) {
         this.hideCatBubble();
-        document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
-        document.getElementById('view-home').classList.remove('hidden');
-        document.getElementById('btn-home').classList.add('hidden');
-        WhoAmI.updateHomeCount();
-        this.reactCat('nav');
-      },
-
-      openGame(gameId) {
         document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
         document.getElementById(`view-${gameId}`).classList.remove('hidden');
         document.getElementById('btn-home').classList.remove('hidden');
@@ -1733,85 +1716,22 @@
         } else if (gameId === 'kmk') {
           KMKGame.onOpen();
         }
-        this.reactCat('nav');
       },
 
-      toast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(this.toastTimer);
-        this.toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-      },
-
-      bindCatAmbientReactions() {
-        const scheduleIdle = () => {
-          clearTimeout(this._catIdleTimer);
-          const wait = 9000 + Math.floor(Math.random() * 11000);
-          this._catIdleTimer = setTimeout(() => {
-            if (!document.hidden) {
-              this.reactCat('idle');
-            }
-            scheduleIdle();
-          }, wait);
-        };
-        scheduleIdle();
-
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) {
-            this.reactCat('peek');
-          }
-        });
-      },
-
-      pickCatAnimation(kind) {
-        const pools = {
-          happy: ['happy', 'boop', 'stretch'],
-          theme: ['stretch', 'peek', 'click'],
-          nav: ['peek', 'click', 'stretch'],
-          idle: ['peek', 'stretch', 'click'],
-          click: ['click', 'boop', 'peek', 'stretch']
-        };
-        const list = pools[kind] || pools.click;
-        // Kontext + Zufall: bei 'happy' 70% happy, sonst gemischt ohne direkte Wiederholung
-        if (kind === 'happy' && Math.random() < 0.7) return 'happy';
-        const candidates = list.filter(a => a !== this._lastCatAnim);
-        const pool = candidates.length ? candidates : list;
-        return pool[Math.floor(Math.random() * pool.length)];
-      },
-
-      reactCat(kind = 'click') {
-        const cat = document.getElementById('header-cat');
-        if (!cat) return;
-        const anim = this.pickCatAnimation(kind);
-        this._lastCatAnim = anim;
-        const cls = `is-react-${anim}`;
-        const allClasses = [
-          'is-react-click',
-          'is-react-happy',
-          'is-react-peek',
-          'is-react-stretch',
-          'is-react-boop'
-        ];
-        cat.classList.remove(...allClasses);
-        void cat.offsetWidth;
-        cat.classList.add(cls);
-        clearTimeout(this._catTimer);
-        const duration = anim === 'happy' ? 900 : anim === 'stretch' ? 860 : anim === 'peek' ? 760 : 650;
-        this._catTimer = setTimeout(() => {
-          cat.classList.remove(...allClasses);
-        }, duration);
+      hideCatBubble() {
+        this._activeHelpKey = '';
+        document.getElementById('cat-speech-bubble')?.classList.add('hidden');
       },
 
       toggleGameHelp(key) {
         const bubble = document.getElementById('cat-speech-bubble');
         if (!bubble) return;
-        const isOpen = !bubble.classList.contains('hidden');
-        if (isOpen && this._activeHelpKey === key) {
+        if (this._activeHelpKey === key && !bubble.classList.contains('hidden')) {
           this.hideCatBubble();
           return;
         }
-        const guide = this.gameGuides[key] || { title: 'Spielregel', text: 'Viel Spaß bei der Runde!' };
+        const guide = this.gameGuides[key];
+        if (!guide) return;
         this._activeHelpKey = key;
         const titleEl = document.getElementById('cat-speech-title');
         const textEl = document.getElementById('cat-speech-text');
@@ -1821,156 +1741,95 @@
         this.reactCat('peek');
       },
 
-      hideCatBubble() {
-        const bubble = document.getElementById('cat-speech-bubble');
-        if (bubble) bubble.classList.add('hidden');
-        this._activeHelpKey = '';
-      }
-    };
-
-    /**
-     * 3. BACKUP SYSTEM (Export & Import mit Versionskennung)
-     */
-    const Backup = {
-      pendingData: null,
-
-      compressDataUrl(dataUrl, maxDim = 320, quality = 0.72) {
-        return new Promise((resolve) => {
-          if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
-            resolve(dataUrl);
-            return;
-          }
-          const img = new Image();
-          img.onload = () => {
-            try {
-              let w = img.naturalWidth || img.width;
-              let h = img.naturalHeight || img.height;
-              if (!w || !h) {
-                resolve(dataUrl);
-                return;
-              }
-              if (w > maxDim || h > maxDim) {
-                if (w >= h) {
-                  h = Math.round((h * maxDim) / w);
-                  w = maxDim;
-                } else {
-                  w = Math.round((w * maxDim) / h);
-                  h = maxDim;
-                }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              const compressed = canvas.toDataURL('image/jpeg', quality);
-              resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
-            } catch (e) {
-              resolve(dataUrl);
-            }
-          };
-          img.onerror = () => resolve(dataUrl);
-          img.src = dataUrl;
-        });
+      pickCatAnimation(kind = 'click') {
+        const poolMap = {
+          theme: ['peek', 'stretch', 'boop'],
+          nav: ['peek', 'boop', 'happy'],
+          click: ['boop', 'peek', 'stretch', 'happy']
+        };
+        const pool = (poolMap[kind] || poolMap.click).filter(a => a !== this._lastCatAnim);
+        const choices = pool.length ? pool : ['peek'];
+        return choices[Math.floor(Math.random() * choices.length)];
       },
 
-      normalizeDeck(deck, fallbackIdx = 0) {
-        const safeId = deck.id || `deck-legacy-${Date.now()}-${fallbackIdx}`;
-        const safeName = (typeof deck.name === 'string' && deck.name.trim()) ? deck.name.trim() : 'Importiertes Deck';
-        const rawCards = Array.isArray(deck.cards) ? deck.cards : [];
-        const cards = rawCards
-          .filter(c => c && typeof c === 'object')
-          .map((c, idx) => {
-            const cardId = c.id || `c-legacy-${Date.now()}-${fallbackIdx}-${idx}`;
-            return {
-              ...c,
-              id: cardId,
-              groupId: c.groupId || cardId,
-              name: typeof c.name === 'string' ? c.name : '',
-              img: c.img || null,
-              originalImg: c.originalImg || c.img || null,
-              cropNorm: c.cropNorm || null
-            };
-          });
-        return { ...deck, id: safeId, name: safeName, cards };
+      toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2400);
       },
 
-      async exportAll() {
-        try {
-          App.toast('Komprimiere Bilder für Export…');
-          const decks = await DB.getAllDecks();
-
-          const compressedDecks = [];
-          for (const deck of decks) {
-            const newCards = [];
-            for (const c of (Array.isArray(deck.cards) ? deck.cards : [])) {
-              const img = await this.compressDataUrl(c.img, 320, 0.72);
-              let originalImg = c.originalImg;
-              if (originalImg && originalImg !== c.img) {
-                originalImg = await this.compressDataUrl(originalImg, 900, 0.68);
-              } else {
-                originalImg = img;
-              }
-              newCards.push({ ...c, img, originalImg });
-            }
-            compressedDecks.push({ ...deck, cards: newCards });
-          }
-
-          const payload = {
-            app: 'tischrunde',
-            schemaVersion: 3,
-            exportedAt: new Date().toISOString(),
-            scores: App.scores,
-            customWavelengthPairs: Wavelength.customPairs,
-            customKoQuestions: typeof KOGame !== 'undefined' && Array.isArray(KOGame.customQuestions) ? KOGame.customQuestions : undefined,
-            customKmkCategories: typeof KMKGame !== 'undefined' && Array.isArray(KMKGame.customCategories) ? KMKGame.customCategories : undefined,
-            decks: compressedDecks
-          };
-          const blob = new Blob([JSON.stringify(payload)], { type: 'application/octet-stream' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `tischrunde-backup-${new Date().toISOString().slice(0,10)}.trbackup`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          const sizeKb = Math.round(blob.size / 1024);
-          App.toast(`Backup heruntergeladen (${sizeKb >= 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB'})!`);
-          App.reactCat('happy');
-        } catch (err) {
-          App.toast('Fehler beim Export');
-        }
+      reactCat(kind = 'click') {
+        const cat = document.getElementById('header-cat');
+        if (!cat) return;
+        const anim = this.pickCatAnimation(kind);
+        this._lastCatAnim = anim;
+        const cls = `is-react-${anim}`;
+        const allClasses = [
+          'is-react-happy',
+          'is-react-peek',
+          'is-react-stretch',
+          'is-react-boop'
+        ];
+        const durations = {
+          boop: 580,
+          peek: 670,
+          stretch: 740,
+          happy: 800
+        };
+        cat.classList.remove(...allClasses);
+        void cat.offsetWidth;
+        cat.classList.add(cls);
+        clearTimeout(this._catTimer);
+        this._catTimer = setTimeout(() => {
+          cat.classList.remove(...allClasses);
+        }, durations[anim] || 620);
       },
 
-      async importAll(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const data = JSON.parse(text);
+      toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 2400);
+      },
 
-          if (!data || typeof data !== 'object') {
-            App.toast('Ungültige Backup-Datei');
-            return;
-          }
-          if (!Array.isArray(data.decks)) {
-            if (Array.isArray(data.cards)) {
-              data.decks = [{ id: data.id, name: data.name || 'Importiertes Deck', cards: data.cards }];
-            } else {
-              App.toast('Ungültige Backup-Datei');
-              return;
-            }
-          }
-
-          data.decks = data.decks.map((d, i) => this.normalizeDeck(d, i));
-          this.pendingData = data;
-          await this.confirmPendingImport();
-        } catch (e) {
-          App.toast('Konnte Datei nicht lesen');
-        } finally {
-          event.target.value = '';
-        }
+      reactCat(kind = 'click') {
+        const cat = document.getElementById('header-cat');
+        if (!cat) return;
+        const anim = kind === 'back' ? 'back-left' : this.pickCatAnimation(kind);
+        this._lastCatAnim = anim;
+        const cls = `is-react-${anim}`;
+        const allClasses = [
+          'is-react-click',
+          'is-react-back-left',
+          'is-react-happy',
+          'is-react-peek',
+          'is-react-stretch',
+          'is-react-boop'
+        ];
+        const durations = {
+          click: 440,
+          'back-left': 250,
+          boop: 580,
+          peek: 670,
+          stretch: 740,
+          happy: 800
+        };
+        cat.classList.remove(...allClasses);
+        void cat.offsetWidth;
+        cat.classList.add(cls);
+        clearTimeout(this._catTimer);
+        this._catTimer = setTimeout(() => {
+          cat.classList.remove(...allClasses);
+        }, durations[anim] || 560);
       },
 
       cancelPendingImport() {
@@ -2031,6 +1890,58 @@
         } catch (e) {
           console.error('Import-Fehler:', e);
           App.toast('Fehler beim Importieren');
+        }
+      }
+    };
+
+    /**
+     * 3. BACKUP (JSON Export / Import)
+     */
+    const Backup = {
+      async exportAll() {
+        try {
+          const decks = await DB.getAllDecks();
+          const data = {
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            decks,
+            customWavelengthPairs: Wavelength.customPairs || [],
+            customKoQuestions: KOGame.customQuestions || [],
+            customKmkCategories: KMKGame.customCategories || [],
+            scores: App.scores
+          };
+          const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `tischrunde-backup-${new Date().toISOString().slice(0, 10)}.trbackup.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          App.toast('Backup exportiert!');
+        } catch (e) {
+          console.error('Export-Fehler:', e);
+          App.toast('Export fehlgeschlagen');
+        }
+      },
+
+      async importAll(event) {
+        const file = event?.target?.files?.[0];
+        if (event?.target) event.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.decks)) {
+            App.toast('Ungültige Backup-Datei');
+            return;
+          }
+          App.pendingData = data;
+          await App.confirmPendingImport();
+        } catch (e) {
+          console.error('Backup-Import-Fehler:', e);
+          App.toast('Backup konnte nicht gelesen werden');
         }
       }
     };
@@ -3141,7 +3052,7 @@
         document.getElementById('wi-seed-input').value = code;
         this.applySync();
         App.toast(`Sync-Code: ${code} (auf dem 2. Gerät eingeben)`);
-        App.reactCat('click');
+        App.reactCat('peek');
       },
 
       getActiveCards() {
