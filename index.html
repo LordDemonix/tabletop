@@ -10,11 +10,11 @@
   <title>Tischrunde – 2-Spieler-Sammlung</title>
 
   <!-- Inline App-Icon (SVG) für iOS & PWA – komplett lokal ohne externe Server -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234D3323'/%3E%3Cpath d='M36 122 A54 54 0 0 1 144 122 Z' fill='%23F4EFE6'/%3E%3Cpath d='M90 122 L124 72 A54 54 0 0 1 144 122 Z' fill='%23C8553D'/%3E%3Ccircle cx='90' cy='122' r='11' fill='%23D99B26'/%3E%3C/svg%3E" />
 
-  <!-- Inline Web App Manifest (DSGVO-sauber, keine extra Datei nötig) -->
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tischrunde%22%2C%22short_name%22%3A%22Tischrunde%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4EFE6%22%2C%22theme_color%22%3A%22%23F4EFE6%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25234D3323%27%2F%253E%253Cpath%2520d%3D%27M36%2520122%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523F4EFE6%27%2F%253E%253Cpath%2520d%3D%27M90%2520122%2520L124%252072%2520A54%252054%25200%25200%25201%2520144%2520122%2520Z%27%2520fill%3D%27%2523C8553D%27%2F%253E%253Ccircle%2520cx%3D%2790%2520cy%3D%27122%2520r%3D%2711%27%2520fill%3D%27%2523D99B26%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22180x180%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <!-- Inline Web App Manifest (DSGVO-sauber, wird unten per PNG-Icon aktualisiert) -->
+  <link id="manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tischrunde%22%2C%22short_name%22%3A%22Tischrunde%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F4EFE6%22%2C%22theme_color%22%3A%22%23F4EFE6%22%7D" />
 
   <!-- Komplett eigenständiges, statisches CSS (0 externe Requests, 100% offline-fähig) -->
   <style>
@@ -1728,6 +1728,7 @@
       },
 
       async init() {
+        this.applyPwaPngIcons();
         try {
           const savedTheme = localStorage.getItem('tischrunde_theme');
           if (savedTheme === 'light') this.applyTheme('light');
@@ -1757,6 +1758,73 @@
             this.reactCat('nav');
           }
         });
+      },
+
+      applyPwaPngIcons() {
+        const renderIcon = (size) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const s = size / 180;
+
+          ctx.scale(s, s);
+          // Hintergrund (abgerundetes Quadrat)
+          ctx.fillStyle = '#4D3323';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, 180, 180, 40);
+          ctx.fill();
+
+          // Halbkreis (Heller Bogen)
+          ctx.fillStyle = '#F4EFE6';
+          ctx.beginPath();
+          ctx.moveTo(36, 122);
+          ctx.arc(90, 122, 54, Math.PI, 0, false);
+          ctx.closePath();
+          ctx.fill();
+
+          // Terracotta-Sektor
+          ctx.fillStyle = '#C8553D';
+          ctx.beginPath();
+          ctx.moveTo(90, 122);
+          ctx.lineTo(124, 72);
+          ctx.arc(90, 122, 54, Math.atan2(72 - 122, 124 - 90), 0, false);
+          ctx.closePath();
+          ctx.fill();
+
+          // Goldener Mittelpunkt
+          ctx.fillStyle = '#D99B26';
+          ctx.beginPath();
+          ctx.arc(90, 122, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          return canvas.toDataURL('image/png');
+        };
+
+        try {
+          const icon180 = renderIcon(180);
+          const icon512 = renderIcon(512);
+          const touchLink = document.getElementById('apple-touch-icon-link');
+          if (touchLink) touchLink.href = icon180;
+
+          const manifest = {
+            name: 'Tischrunde',
+            short_name: 'Tischrunde',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#F4EFE6',
+            theme_color: '#F4EFE6',
+            icons: [
+              { src: icon180, sizes: '180x180', type: 'image/png' },
+              { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestLink = document.getElementById('manifest-link');
+          if (manifestLink) {
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            manifestLink.href = URL.createObjectURL(blob);
+          }
+        } catch (e) {}
       },
 
       applyTheme(mode) {
